@@ -113,3 +113,26 @@ echo redis:7
 		}
 	}
 }
+
+func TestCustomPullPrompt(t *testing.T) {
+	m := pullKeys(false, 'c')
+	prompt := m.customPrompt()
+	for _, text := range []string{"Xray", "nginx:latest redis:7-alpine", "-f /srv/app/compose.yml", "Press Enter to pull", "blank"} {
+		if !strings.Contains(prompt, text) {
+			t.Errorf("missing %q in %s", text, prompt)
+		}
+	}
+	if strings.Contains(prompt, "checked images") {
+		t.Error("nothing was checked")
+	}
+	m = pullKeys(true, ' ', 'c')
+	got, err := m.arguments(func(label string) string {
+		if !strings.Contains(label, "Direct") || !strings.Contains(label, "checked images") {
+			t.Errorf("missing selection context in %s", label)
+		}
+		return "  "
+	})
+	if err != nil || len(got) > 0 {
+		t.Fatalf("blank input must cancel the whole pull, got %v, %v", got, err)
+	}
+}

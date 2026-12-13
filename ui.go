@@ -15,7 +15,7 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-const version = "v0.3.2"
+const version = "v0.3.3"
 
 type option struct{ key, group, title, hint string }
 

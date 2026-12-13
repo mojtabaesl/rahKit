@@ -21,7 +21,7 @@ var pullOptions = []option{
 	{"10", "", "mariadb:11", "MariaDB database."},
 	{"11", "Utilities", "alpine:latest", "Minimal Linux environment."},
 	{"12", "", "hello-world:latest", "Small image for testing a pull."},
-	{"13", "Other", "Custom image or Compose file", "Enter image names or -f compose.yml. Adds to checked images."},
+	{"13", "Other", "Custom image or Compose file", "Type image names or use a Compose file. See examples next."},
 	{"0", "", "Back", "Cancel without pulling any images."},
 }
 
@@ -78,12 +78,15 @@ func (m pullPicker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
-func (m pullPicker) View() tea.View {
-	route := "Xray"
+func (m pullPicker) route() string {
 	if m.direct {
-		route = "Direct"
+		return "Direct"
 	}
-	m.title = "Pull · " + route
+	return "Xray"
+}
+
+func (m pullPicker) View() tea.View {
+	m.title = "Pull · " + m.route()
 	if len(m.marked) > 0 {
 		m.title += fmt.Sprintf(" · %d checked", len(m.marked))
 	}
@@ -108,6 +111,24 @@ func (m pullPicker) View() tea.View {
 	return m.picker.View()
 }
 
+func (m pullPicker) customPrompt() string {
+	prompt := "Custom pull · " + m.route() + `
+
+    One image           nginx:latest
+    Multiple images     nginx:latest redis:7-alpine
+    Compose file        -f /srv/app/compose.yml
+
+    Separate image names with spaces. Omit "docker pull".
+    For Compose, type -f followed by the path to your file.
+`
+	if len(m.marked) > 0 {
+		prompt += "    Your checked images will be pulled too.\n"
+	}
+	return prompt + `    Press Enter to pull. Leave the line blank and press Enter to cancel.
+
+    What would you like to pull?`
+}
+
 func (m pullPicker) arguments(ask func(string) string) ([]string, error) {
 	if !m.chosen || m.items[m.index].key == "0" {
 		return nil, nil
@@ -119,7 +140,7 @@ func (m pullPicker) arguments(ask func(string) string) ([]string, error) {
 		}
 	}
 	if m.index == len(m.items)-2 {
-		raw := strings.TrimSpace(ask("Image name(s) or -f compose.yml (Enter cancels)"))
+		raw := strings.TrimSpace(ask(m.customPrompt()))
 		if raw == "" {
 			return nil, nil
 		}
@@ -166,7 +187,7 @@ func pullMenu(tty, direct bool, ask func(string) string) ([]string, error) {
 		for _, item := range m.items {
 			fmt.Printf("  [%s] %s\n", item.key, pullLabel(item.title, false))
 		}
-		answer := ask("[--direct] number, image names or -f compose.yml")
+		answer := ask("Choose a number or type image names (example: nginx:latest redis:7)\n    Use --direct first to skip Xray. Enter " + m.items[len(m.items)-2].key + " for Compose help")
 		if strings.HasPrefix(answer, "--direct ") {
 			m.direct = true
 			answer = strings.TrimSpace(strings.TrimPrefix(answer, "--direct "))

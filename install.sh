@@ -24,18 +24,18 @@ managed_link() {
 }
 
 main() {
-  local version=v0.3.2 arch digest archive url tool base link dest legacy
+  local version=v0.3.3 arch digest archive url tool base link dest legacy
   prefix="${RAHKIT_PREFIX:-/usr/local}"
   [[ $prefix == /* ]] || fail "RAHKIT_PREFIX must be an absolute path."
   [[ $(uname -s) == Linux ]] || fail "Run this installer on the Linux VPS."
   case "$(uname -m)" in
     x86_64|amd64)
       arch=amd64
-      digest=21e35e058239bf70f910cb91e28143ebd851e78de1a13c20377e27552023fcb3
+      digest=ffcd6bcf2c89bd197b600d84ad0cae23e7ca7c707a3dcd732ffa9e727694f91c
       ;;
     aarch64|arm64)
       arch=arm64
-      digest=e9411e63e226396d20076864b7f59e1c7a60fabd2e21a106cd0c34626b976889
+      digest=4c0b88142b685e62e6ce330e0d9628ab59b791e934255a456c91366a0b6244b4
       ;;
     *) fail "Unsupported CPU. This release supports amd64 and arm64." ;;
   esac

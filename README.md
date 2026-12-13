@@ -173,6 +173,8 @@ Choose the registry that matches the image name in your Compose file. Other pres
 | **d** | Switch between Xray and a direct connection |
 | **Esc** | Cancel |
 
+After pressing **c**, type just the image names, without `docker pull`. For example, enter `nginx:latest redis:7-alpine` to pull both images. To use a Compose file, enter `-f` followed by its path. Press **Enter** to pull these images along with any checked ones. Press **Enter** on an empty line to cancel the whole pull.
+
 Xray is the default and must be running for proxy downloads. Use `rahkit pull --direct` to open the picker in direct mode. Pulling loads images into local Docker without starting containers.
 
 To skip the picker, pass image names directly. This also works in scripts.
