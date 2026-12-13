@@ -2,7 +2,8 @@
 # Called by rahkit. Use distro packages and signed APT repositories.
 set -euo pipefail
 umask 022
-root="$(cd -- "$(dirname -- "$0")" && pwd)"
+state_dir="${1:?Missing rahKit state directory}"
+shift
 . /etc/os-release
 case "$ID" in ubuntu|debian) ;; *) echo "Ubuntu or Debian required" >&2; exit 1 ;; esac
 target="$ID-$VERSION_CODENAME-$(dpkg --print-architecture)"
@@ -40,8 +41,8 @@ case "$mode" in
     exit 0 ;;
   *) exit 2 ;;
 esac
-if [[ -f "$root/state/mirror.list" ]]; then
-    opts+=(-o "Dir::Etc::sourcelist=$root/state/mirror.list" -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=false)
+if [[ -f "$state_dir/mirror.list" ]]; then
+    opts+=(-o "Dir::Etc::sourcelist=$state_dir/mirror.list" -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=false)
 fi
 if [[ $mode == prepare ]]; then
     dir="$(cd -- "$dir" && pwd)"

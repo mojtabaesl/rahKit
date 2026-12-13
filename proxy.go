@@ -19,11 +19,16 @@ const httpAddr = "127.0.0.1:10809"
 const socksAddr = "127.0.0.1:10808"
 const httpProxy = "http://" + httpAddr
 
-var home string
+var home, stateRoot string
 
 func local(path ...string) string { return filepath.Join(home, filepath.Join(path...)) }
-func state(s string) string       { return local("state", s) }
-func read(path string) string     { b, _ := os.ReadFile(path); return strings.TrimSpace(string(b)) }
+func state(s string) string {
+	if stateRoot != "" {
+		return filepath.Join(stateRoot, s)
+	}
+	return local("state", s)
+}
+func read(path string) string { b, _ := os.ReadFile(path); return strings.TrimSpace(string(b)) }
 func save(path string, b []byte) error {
 	f, e := os.CreateTemp(filepath.Dir(path), ".rahkit-*")
 	if e != nil {

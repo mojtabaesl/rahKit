@@ -1,12 +1,12 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -33,7 +33,7 @@ const usage = `rahKit   |   Linux VPS toolkit
 
 IMAGES can also be -f compose.yml with Docker Compose v2.
 Use --platform=linux/amd64 or --platform=linux/arm64 before FILE for fetch.
-Run without arguments for the interactive menu.`
+Run rahKit without arguments for the interactive menu.`
 
 func main() {
 	exe, e := os.Executable()
@@ -45,6 +45,18 @@ func main() {
 		panic(e)
 	}
 	home = filepath.Dir(exe)
+	if _, err := os.Stat(local(".global")); err == nil {
+		account, err := user.Current()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		stateRoot = filepath.Join(account.HomeDir, "rahKit", "state")
+	}
+	if len(os.Args) == 2 && (os.Args[1] == "--version" || os.Args[1] == "version") {
+		fmt.Println("rahKit", version)
+		return
+	}
 	if len(os.Args) > 1 && (os.Args[1] == "help" || os.Args[1] == "--help") {
 		fmt.Println(usage)
 		return
@@ -175,7 +187,7 @@ func dispatch(a []string) error {
 		default:
 			return errors.New("unknown install mode")
 		}
-		return runCommand(first() == "proxy", append([]string{"bash", local("docker.sh")}, args...)...)
+		return runCommand(first() == "proxy", append([]string{"bash", local("docker.sh"), state("")}, args...)...)
 	case "doctor":
 		doctor()
 		return nil
@@ -187,101 +199,5 @@ func dispatch(a []string) error {
 		fmt.Println(usage)
 		return nil
 	}
-	return errors.New("unknown command. Run rahkit help")
-}
-
-func menu() error {
-	reader := bufio.NewReader(os.Stdin)
-	ask := func(label string) string {
-		fmt.Printf("  %s > ", label)
-		s, e := reader.ReadString('\n')
-		if e != nil {
-			return ""
-		}
-		return strings.TrimSpace(s)
-	}
-	color, reset, dim := "\033[1;36m", "\033[0m", "\033[2m"
-	if _, ok := os.LookupEnv("NO_COLOR"); ok || os.Getenv("TERM") == "dumb" {
-		color, reset, dim = "", "", ""
-	}
-	for {
-		fmt.Println(color + "\n  ┌──────────────────────────────────────────────────┐\n  │  rahKit                 VPS toolkit     v0.1.0   │\n  └──────────────────────────────────────────────────┘" + reset)
-		status()
-		fmt.Println(color + "\n  PROXY" + reset + dim + "    " + strings.Join(profiles(), "  ") + reset)
-		fmt.Println("  [1] Add profile       [2] Start       [3] Stop\n  [4] Run one-liner     [5] Proxied shell")
-		fmt.Println(color + "\n  DOCKER & TRANSFER" + reset)
-		fmt.Println("  [6] Install Docker    [7] Pull images\n  [8] Export from Docker      [9] Import archive\n  [10] Fetch to file          [11] Send via SFTP")
-		fmt.Println(color + "\n  NETWORK" + reset)
-		fmt.Print("  [12] DNS finder       [13] APT mirrors\n  [14] Diagnostics      [15] CLI help    [0] Exit\n")
-		var a []string
-		switch ask("Select") {
-		case "", "0":
-			return nil
-		case "1":
-			a = []string{"add", ask("Profile name")}
-		case "2":
-			a = []string{"start", fallback(ask("Name ["+read(state("selected"))+"]"), read(state("selected")))}
-		case "3":
-			a = []string{"stop"}
-		case "4":
-			a = []string{"run", ask("Trusted Bash command")}
-		case "5":
-			a = []string{"shell"}
-		case "6":
-			fmt.Println("  Offline steps: snapshot here → prepare abroad → offline here")
-			mode := fallback(ask("proxy [default] / direct / snapshot / prepare / offline"), "proxy")
-			a = []string{"install", mode}
-			if mode != "direct" && mode != "proxy" {
-				a = append(a, ask("Directory"))
-			}
-		case "7":
-			a = append([]string{"pull"}, strings.Fields(ask("[--direct] image:tag ... or -f compose.yml"))...)
-		case "8":
-			a = append([]string{"export", ask("New .tar.gz path")}, strings.Fields(ask("Images or -f compose.yml"))...)
-		case "9":
-			a = []string{"import", ask("Archive path")}
-		case "10":
-			a = []string{"fetch"}
-			if ask("Use direct connection? [y/N]") == "y" {
-				a = append(a, "--direct")
-			}
-			a = append(a, "--platform="+fallback(ask("Platform [linux/"+runtime.GOARCH+"]"), "linux/"+runtime.GOARCH), ask("New .tar path"))
-			a = append(a, strings.Fields(ask("Images or -f compose.yml"))...)
-		case "11":
-			a = []string{"send", ask("Archive path"), ask("SSH alias or user@host")}
-		case "12":
-			if e := dns(nil); e != nil {
-				return e
-			}
-			fmt.Println("  Changes live systemd-resolved link settings. Reset reverts all link overrides.")
-			s := ask("set INTERFACE IP ... / reset INTERFACE / Enter to skip")
-			if s == "" {
-				continue
-			}
-			a = append([]string{"dns"}, strings.Fields(s)...)
-		case "13":
-			if e := mirror(nil); e != nil {
-				fmt.Println(e)
-				continue
-			}
-			s := ask("Paste URL for rahKit only / reset / Enter to skip")
-			if s == "" {
-				continue
-			}
-			a = []string{"mirror", "set", s}
-			if s == "reset" {
-				a = []string{"mirror", "reset"}
-			}
-		case "14":
-			a = []string{"doctor"}
-		case "15":
-			a = []string{"help"}
-		default:
-			continue
-		}
-		if e := dispatch(a); e != nil {
-			fmt.Println("  Error:", e)
-		}
-		ask("Enter to return")
-	}
+	return errors.New("unknown command. Run rahKit help")
 }

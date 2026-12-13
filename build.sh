@@ -19,6 +19,12 @@ for arch in "${@:-amd64}"; do
   unzip -p ".cache/Xray-linux-$x.zip" LICENSE > "$d/licenses/Xray.txt"
   tar -xOzf ".cache/go-containerregistry_Linux_$c.tar.gz" crane > "$d/bin/crane"
   tar -xOzf ".cache/go-containerregistry_Linux_$c.tar.gz" LICENSE > "$d/licenses/crane.txt"
+  GOOS=linux GOARCH="$arch" go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' . | sort -u |
+    while read -r module dir; do
+      [[ -n "$module" ]] || continue
+      printf '\n%s\n\n' "$module"
+      if [[ -f "$dir/LICENSE" ]]; then cat "$dir/LICENSE"; else cat "$dir/LICENSE.txt"; fi
+    done > "$d/licenses/ui.txt"
   chmod 755 "$d/bin/"*
   cp docker.sh README.md "$d/"
   for f in "$d"/bin/* "$d/rahkit"; do
