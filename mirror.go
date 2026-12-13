@@ -47,7 +47,11 @@ func mirrorMenu(tty bool, ask func(string) string) error {
 			"5": {"pick"}, "6": {"current"}, "7": {"restore"}, "8": {"official"}, "10": {"reset"},
 		}[key]
 		if key == "9" {
-			args = []string{"set", ask("HTTPS mirror root")}
+			url := ask("Enter the base URL of your APT mirror, for example https://deb.debian.org/debian for Debian.\n    HTTPS URL (Enter to cancel)")
+			if url == "" {
+				continue
+			}
+			args = []string{"set", url}
 		}
 		if args == nil {
 			return nil

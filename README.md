@@ -214,6 +214,15 @@ Build and tag any build-only services separately. You can also use `-f /srv/app/
 
 Use this route when the target cannot reach a registry. The target needs Docker, but it does not need a working proxy.
 
+### Using the menu
+
+1. On the sending VPS, choose **8 → Export images**. Select an image already in Docker with **↑ / ↓**. For several images, press **Space** on each. Press **Enter** to continue.
+2. Review the suggested location. **Enter** creates `~/images.tar.gz` and `~/images.tar.gz.sha256` in your home folder. If either name is taken, RahKit suggests a numbered filename. You can also type `backup.tar.gz` or a full path such as `/tmp/backup.tar.gz`. Type `0` to cancel.
+3. Transfer **both files** together. Use **11 → Send via SFTP** if the servers have SSH connectivity, or copy them through your laptop.
+4. On the receiving VPS, choose **9 → Import images** and enter the location of the image file, for example `~/images.tar.gz`. RahKit finds the checksum beside it and verifies it before loading the images.
+
+If the images aren’t in Docker yet, choose **10 → Fetch to file** on a connected machine. Choose the receiving VPS’s CPU type and the images to download. This creates a `.tar` file and its checksum. Transfer and import them the same way.
+
 ### 1. Create an archive on a connected Linux machine
 
 Run `cd ~` first so the laptop transfer commands below can find the archive.

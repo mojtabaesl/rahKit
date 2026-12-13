@@ -15,7 +15,7 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-const version = "v0.4.1"
+const version = "v0.4.2"
 
 type option struct{ key, group, title, hint string }
 
@@ -27,10 +27,10 @@ var actions = []option{
 	{"5", "", "Open proxied shell", "Start an interactive shell. Type exit to return."},
 	{"6", "Docker & transfers", "Install Docker", "Choose a network route or prepare an offline installation."},
 	{"7", "", "Pull images", "Choose popular images, enter a name or load a Compose file."},
-	{"8", "", "Export images", "Save local Docker images to a compressed archive."},
-	{"9", "", "Import images", "Verify an archive and load it into Docker."},
-	{"10", "", "Fetch to file", "Create an image archive without a Docker daemon."},
-	{"11", "", "Send via SFTP", "Resume an archive upload and send its checksum."},
+	{"8", "", "Export images", "Choose images already in Docker and save them in one .tar.gz file."},
+	{"9", "", "Import images", "Load a .tar or .tar.gz file into Docker. Local tags may be replaced."},
+	{"10", "", "Fetch to file", "Download images to a .tar file for another VPS. No Docker required."},
+	{"11", "", "Send via SFTP", "Upload an image file and its checksum to another VPS over SSH."},
 	{"12", "Network & tools", "DNS finder", "Compare resolvers and optionally change link DNS."},
 	{"13", "", "APT mirrors", "Benchmark, switch or restore system APT repositories."},
 	{"14", "", "Connection diagnostics", "Compare direct and proxied HTTPS connectivity."},

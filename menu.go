@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"runtime"
 	"strings"
 
 	"github.com/charmbracelet/x/ansi"
@@ -107,7 +106,13 @@ func menu() error {
 		case "", "0":
 			return nil
 		case "1":
-			a = []string{"add", ask("Profile name")}
+			name := ask(`Choose a short name for this connection, for example main or backup.
+    Use letters, numbers, - or _. You’ll paste the link next.
+    Profile name (Enter to cancel)`)
+			if name == "" {
+				continue
+			}
+			a = []string{"add", name}
 		case "2":
 			if tty {
 				items, index := profileOptions()
@@ -130,11 +135,16 @@ func menu() error {
 		case "3":
 			a = []string{"stop"}
 		case "4":
-			a = []string{"run", ask("Trusted Bash command")}
+			command := ask(`Type a command to run through Xray, for example curl -I https://github.com
+    Only run commands you trust. Leave this blank to cancel.
+    Command`)
+			if command == "" {
+				continue
+			}
+			a = []string{"run", command}
 		case "5":
 			a = []string{"shell"}
 		case "6":
-			fmt.Println("  Offline steps: snapshot here → prepare abroad → offline here")
 			var mode string
 			if tty {
 				n, err := choose("Install Docker", installOptions, 0)
@@ -150,7 +160,16 @@ func menu() error {
 			}
 			a = []string{"install", mode}
 			if mode != "direct" && mode != "proxy" {
-				a = append(a, ask("Directory"))
+				instruction := map[string]string{
+					"snapshot": "Name a new folder for this VPS’s package list, for example ~/target.",
+					"prepare":  "Enter the copied folder containing status and target, for example ~/target.",
+					"offline":  "Enter the folder containing the .deb files and SHA256SUMS, for example ~/packages.",
+				}[mode]
+				dir := ask(instruction + "\n    Folder (Enter to cancel)")
+				if dir == "" {
+					continue
+				}
+				a = append(a, menuPath(dir))
 			}
 		case "7":
 			args, err := pullMenu(tty, direct, ask)
@@ -163,25 +182,50 @@ func menu() error {
 				continue
 			}
 			a = append([]string{"pull"}, args...)
-		case "8":
-			a = append([]string{"export", ask("New .tar.gz path")}, strings.Fields(ask("Images or -f compose.yml"))...)
-		case "9":
-			a = []string{"import", ask("Archive path")}
-		case "10":
-			a = []string{"fetch"}
-			if direct {
-				a = append(a, "--direct")
+		case "8", "10":
+			action := "export"
+			if key == "10" {
+				action = "fetch"
 			}
-			a = append(a, "--platform="+fallback(ask("Platform [linux/"+runtime.GOARCH+"]"), "linux/"+runtime.GOARCH), ask("New .tar path"))
-			a = append(a, strings.Fields(ask("Images or -f compose.yml"))...)
-		case "11":
-			a = []string{"send", ask("Archive path"), ask("SSH alias or user@host")}
+			args, err := archiveMenu(action, tty, direct, ask)
+			if err != nil {
+				fmt.Println(paint(amber.Render("  ✕ ")), err)
+				ask("Enter to return")
+				continue
+			}
+			if len(args) == 0 {
+				continue
+			}
+			a = args
+		case "9", "11":
+			file := existingArchive(ask)
+			if file == "" {
+				continue
+			}
+			if key == "9" {
+				a = []string{"import", file}
+				break
+			}
+			host := ask(`Where should RahKit upload both files?
+    Use the SSH login for the receiving VPS, for example user@203.0.113.10.
+    An SSH alias also works. You need a trusted host and an SSH key.
+    Files go to the remote login folder. Leave this blank to cancel.
+
+    SSH login`)
+			if host == "" {
+				continue
+			}
+			a = []string{"send", file, host}
 		case "12":
 			if e := dns(nil); e != nil {
 				return e
 			}
-			fmt.Println("  Changes live systemd-resolved link settings. Reset reverts all link overrides.")
-			s := ask("set INTERFACE IP ... / reset INTERFACE / Enter to skip")
+			fmt.Println("  Reset removes all temporary DNS and routing overrides on that interface.")
+			s := ask(`Press Enter to keep your current DNS settings.
+    To change DNS, replace eth0 with your interface and use a tested IP.
+    Example     set eth0 1.1.1.1
+    Reset       reset eth0
+    DNS command`)
 			if s == "" {
 				continue
 			}

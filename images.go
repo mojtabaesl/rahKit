@@ -61,12 +61,20 @@ func verify(file string) error {
 	}
 	return nil
 }
-func archive(file string, produce func(string) error) error {
-	if _, e := os.Lstat(file); !os.IsNotExist(e) {
-		return errors.New("output already exists")
+func freeArchive(path string) error {
+	for _, name := range []string{path, path + ".sha256"} {
+		if _, err := os.Lstat(name); err == nil {
+			return &os.PathError{Op: "create", Path: name, Err: os.ErrExist}
+		} else if !os.IsNotExist(err) {
+			return err
+		}
 	}
-	if _, e := os.Lstat(file + ".sha256"); !os.IsNotExist(e) {
-		return errors.New("output checksum already exists")
+	return nil
+}
+
+func archive(file string, produce func(string) error) error {
+	if err := freeArchive(file); err != nil {
+		return err
 	}
 	f, e := os.CreateTemp(filepath.Dir(file), ".archive-*")
 	if e != nil {
@@ -88,7 +96,7 @@ func archive(file string, produce func(string) error) error {
 	if e = save(file+".sha256", []byte(h+"  "+filepath.Base(file)+"\n")); e != nil {
 		return e
 	}
-	fmt.Println("Transfer both files:", file, "and", file+".sha256")
+	fmt.Printf("Saved both files. Copy them together to the receiving VPS.\n  %s\n  %s.sha256\n", file, file)
 	return nil
 }
 func exportDocker(file string, images []string) error {

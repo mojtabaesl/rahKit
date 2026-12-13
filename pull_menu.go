@@ -42,8 +42,9 @@ func pullLabel(ref string, compact bool) string {
 
 type pullPicker struct {
 	picker
-	direct bool
-	marked map[int]bool
+	direct  bool
+	archive string
+	marked  map[int]bool
 }
 
 func newPullPicker(direct bool) pullPicker {
@@ -54,6 +55,9 @@ func (m pullPicker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if press, ok := msg.(tea.KeyPressMsg); ok {
 		switch press.String() {
 		case "d", "D":
+			if m.archive != "" {
+				return m, nil
+			}
 			m.direct = !m.direct
 			m.digits = ""
 			return m, nil
@@ -97,16 +101,33 @@ func (m pullPicker) View() tea.View {
 	if m.width < 43 {
 		m.controls = "Space ✓  ↵ pull  c add  d net"
 	}
+	if m.archive != "" {
+		m.title = "Export · Choose local images"
+		if m.archive == "fetch" {
+			m.title = "Download · Choose images"
+		}
+		m.controls = "↑↓ move   Space check   Enter continue   c custom   Esc back"
+		if m.width < 65 {
+			m.controls = "Space check  ↵ next  c add  Esc back"
+		}
+	}
 	m.items = append([]option(nil), m.items...)
 	for i := 0; i < len(m.items)-2; i++ {
 		mark := "[ ] "
 		if m.marked[i] {
 			mark = "[✓] "
 		}
-		m.items[i].title = mark + pullLabel(m.items[i].title, m.width < 47)
+		label := m.items[i].title
+		if m.archive != "export" {
+			label = pullLabel(label, m.width < 47)
+		}
+		m.items[i].title = mark + label
 	}
 	if len(m.marked) > 0 && m.index < len(m.items)-2 {
 		m.items[m.index].hint = "Enter pulls only checked images. Space toggles a check."
+		if m.archive != "" {
+			m.items[m.index].hint = fmt.Sprintf("%d checked. Press Enter to choose where to save them.", len(m.marked))
+		}
 	}
 	return m.picker.View()
 }
@@ -140,17 +161,27 @@ func (m pullPicker) arguments(ask func(string) string) ([]string, error) {
 		}
 	}
 	if m.index == len(m.items)-2 {
-		raw := strings.TrimSpace(ask(m.customPrompt()))
+		prompt := m.customPrompt()
+		if m.archive != "" {
+			prompt = `Which images should go in the file?
+    Type names separated by spaces, for example nginx:latest redis:7-alpine
+    Or type -f followed by your Compose file, for example -f /srv/app/compose.yml
+    Checked images are included. Leave this blank to cancel.
+
+    Images`
+		}
+		raw := strings.TrimSpace(ask(prompt))
 		if raw == "" {
 			return nil, nil
 		}
 		fields := strings.Fields(raw)
-		if fields[0] == "--direct" {
+		if m.archive == "" && fields[0] == "--direct" {
 			m.direct = true
 			fields = fields[1:]
+			raw = strings.TrimSpace(strings.TrimPrefix(raw, "--direct"))
 		}
 		if len(fields) > 1 && fields[0] == "-f" {
-			fields = []string{"-f", strings.Join(fields[1:], " ")}
+			fields = []string{"-f", menuPath(strings.TrimSpace(strings.TrimPrefix(raw, "-f")))}
 		}
 		custom, err := imageList(fields)
 		if err != nil {
@@ -175,7 +206,10 @@ func (m pullPicker) arguments(ask func(string) string) ([]string, error) {
 }
 
 func pullMenu(tty, direct bool, ask func(string) string) ([]string, error) {
-	m := newPullPicker(direct)
+	return newPullPicker(direct).selectImages(tty, ask)
+}
+
+func (m pullPicker) selectImages(tty bool, ask func(string) string) ([]string, error) {
 	if tty {
 		m.refresh()
 		result, err := tea.NewProgram(m).Run()
@@ -185,10 +219,14 @@ func pullMenu(tty, direct bool, ask func(string) string) ([]string, error) {
 		m = result.(pullPicker)
 	} else {
 		for _, item := range m.items {
-			fmt.Printf("  [%s] %s\n", item.key, pullLabel(item.title, false))
+			label := item.title
+			if m.archive != "export" {
+				label = pullLabel(label, false)
+			}
+			fmt.Printf("  [%s] %s\n", item.key, label)
 		}
 		answer := ask("Choose a number or type image names (example: nginx:latest redis:7)\n    Enter " + m.items[len(m.items)-2].key + " for Compose help")
-		if strings.HasPrefix(answer, "--direct ") {
+		if m.archive == "" && strings.HasPrefix(answer, "--direct ") {
 			m.direct = true
 			answer = strings.TrimSpace(strings.TrimPrefix(answer, "--direct "))
 		}
