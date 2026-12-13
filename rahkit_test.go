@@ -147,10 +147,10 @@ esac
 	}
 }
 func TestSources(t *testing.T) {
-	if !strings.Contains(sources("debian", "bookworm", "https://mirror.example"), "bookworm-security main") {
+	if !strings.Contains(sourceList("debian", "bookworm", "https://mirror.example", "https://deb.debian.org/debian-security"), "bookworm-security main") {
 		t.Fatal("missing security")
 	}
-	if !strings.Contains(sources("ubuntu", "noble", "https://mirror.example"), "noble-updates main restricted universe") {
+	if !strings.Contains(sourceList("ubuntu", "noble", "https://mirror.example", "https://security.ubuntu.com/ubuntu"), "noble-updates main restricted universe") {
 		t.Fatal("missing universe")
 	}
 }

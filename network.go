@@ -4,22 +4,17 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"os/exec"
 	"regexp"
-	"runtime"
 	"sort"
 	"strings"
 	"time"
 )
 
 var dnsList = []string{"178.22.122.100", "185.51.200.2", "185.55.226.26", "185.55.225.25", "1.1.1.1", "8.8.8.8", "9.9.9.9"}
-var ubuntu = []string{"https://ubuntu.shatel.ir/ubuntu", "https://mirror.arvancloud.ir/ubuntu", "https://ubuntu.pishgaman.net/ubuntu", "https://mirror.iranserver.com/ubuntu", "https://archive.ubuntu.com/ubuntu"}
-var debian = []string{"https://mirror.arvancloud.ir/debian", "https://mirror.iranserver.com/debian", "https://deb.debian.org/debian"}
 
 type result struct {
 	label    string
@@ -131,75 +126,6 @@ func client(proxy bool) *http.Client {
 	}
 	return &http.Client{Timeout: 7 * time.Second, Transport: t, CheckRedirect: func(req *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
 }
-func probeMirror(base, code string) result {
-	r := result{label: base}
-	start := time.Now()
-	for _, suffix := range []string{"", "-updates"} {
-		resp, e := client(false).Get(base + "/dists/" + code + suffix + "/InRelease")
-		if e != nil {
-			return r
-		}
-		b, e := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-		resp.Body.Close()
-		raw := string(b)
-		matches := strings.Contains(raw, "\nCodename: "+code+"\n") || strings.Contains(raw, "\nCodename: "+code+suffix+"\n")
-		if e != nil || resp.StatusCode != 200 || !strings.HasPrefix(raw, "-----BEGIN PGP SIGNED MESSAGE-----") || !matches {
-			return r
-		}
-	}
-	r.duration = time.Since(start)
-	r.hits = 1
-	r.detail = "release + updates"
-	return r
-}
-func sources(id, code, base string) string {
-	components := "main"
-	security := "https://deb.debian.org/debian-security"
-	if id == "ubuntu" {
-		components = "main restricted universe multiverse"
-		security = "https://security.ubuntu.com/ubuntu"
-		if runtime.GOARCH == "arm64" {
-			security = "https://ports.ubuntu.com/ubuntu-ports"
-		}
-	}
-	return fmt.Sprintf("deb %s %s %s\ndeb %s %s-updates %s\ndeb %s %s-security %s\n", base, code, components, base, code, components, security, code, components)
-}
-func mirror(args []string) error {
-	path := state("mirror.list")
-	if len(args) == 1 && args[0] == "reset" {
-		e := os.Remove(path)
-		if os.IsNotExist(e) {
-			return nil
-		}
-		return e
-	}
-	id, code, e := distro()
-	if e != nil {
-		return e
-	}
-	list := debian
-	if id == "ubuntu" {
-		list = ubuntu
-		if runtime.GOARCH == "arm64" {
-			list = []string{"https://ports.ubuntu.com/ubuntu-ports", "https://mirror.arvancloud.ir/ubuntu-ports"}
-		}
-	}
-	probe := func(base string) result { return probeMirror(base, code) }
-	if len(args) == 0 {
-		benchmark(list, probe)
-		return nil
-	}
-	if len(args) != 2 || args[0] != "set" {
-		return errors.New("mirror [set URL | reset]")
-	}
-	base := strings.TrimRight(args[1], "/")
-	if !regexp.MustCompile(`^https://[a-zA-Z0-9.-]+(/[a-zA-Z0-9._/-]+)?$`).MatchString(base) || probe(base).hits == 0 {
-		return errors.New("expected a reachable HTTPS mirror for this release")
-	}
-	fmt.Println("Using for rahKit APT operations only. APT verifies repository signatures.")
-	return save(path, []byte(sources(id, code, base)))
-}
-
 func doctor() {
 	fmt.Println("  HTTPS status                          Direct        Proxy")
 	live := ready()

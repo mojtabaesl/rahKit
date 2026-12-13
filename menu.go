@@ -129,18 +129,10 @@ func menu() error {
 			}
 			a = append([]string{"dns"}, strings.Fields(s)...)
 		case "13":
-			if e := mirror(nil); e != nil {
-				fmt.Println(e)
-				continue
+			if err := mirrorMenu(tty, ask); err != nil {
+				return err
 			}
-			s := ask("Paste URL for rahKit only / reset / Enter to skip")
-			if s == "" {
-				continue
-			}
-			a = []string{"mirror", "set", s}
-			if s == "reset" {
-				a = []string{"mirror", "reset"}
-			}
+			continue
 		case "14":
 			a = []string{"doctor"}
 		case "15":

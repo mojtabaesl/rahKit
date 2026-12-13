@@ -15,7 +15,7 @@ import (
 
 const usage = `rahKit   |   Linux VPS toolkit
 
-  add NAME [FILE]                   read hidden link, stdin or trusted JSON
+  add NAME [FILE]                   paste a visible link, use stdin or trusted JSON
   profiles | start [NAME] | stop | status | doctor
   run COMMAND [ARG ...]             proxy-aware apps only
   run 'shell pipeline' | shell      Bash with proxy environment
@@ -29,7 +29,11 @@ const usage = `rahKit   |   Linux VPS toolkit
   send FILE USER@HOST               resume via SFTP, SSH keys required
   import FILE                       verify .sha256 and docker load
   dns [test [IP ...] | set INTERFACE IP ... | reset INTERFACE]
-  mirror [set HTTPS_URL | reset]    kit-scoped APT selection
+  mirror test [--iran|--international]  benchmark directly without changes
+  mirror auto [--iran|--international]  recommend and confirm system change
+  mirror pick | apply HTTPS_URL | official   switch system APT sources
+  mirror current | restore             inspect sources or undo last change
+  mirror set HTTPS_URL | reset         rahKit-only override
   uninstall [--keep | --purge]      remove rahKit after confirmation
 
 IMAGES can also be -f compose.yml with Docker Compose v2.
@@ -93,18 +97,14 @@ func status() {
 	fmt.Printf("  %-9s %-10s %-8s    Docker  %s\n", fallback(id, runtime.GOOS), code, runtime.GOARCH, docker)
 	fmt.Printf("  Xray     %s\n  HTTP     %s    SOCKS5  %s\n", proxy, httpAddr, socksAddr)
 }
-func readSecret(file string) (string, error) {
+func readProfileInput(file string) (string, error) {
 	if file != "" {
 		b, e := os.ReadFile(file)
 		return string(b), e
 	}
 	if st, e := os.Stdin.Stat(); e == nil && st.Mode()&os.ModeCharDevice != 0 {
-		c := exec.Command("bash", "-c", `IFS= read -rs -p 'Share link (hidden) > ' link || exit 1; printf '%s' "$link"`)
-		c.Stdin = os.Stdin
-		c.Stderr = os.Stderr
-		b, e := c.Output()
-		fmt.Println()
-		return string(b), e
+		fmt.Fprint(os.Stderr, "Share link (visible on screen) > ")
+		return bufio.NewReader(os.Stdin).ReadString('\n')
 	}
 	b, e := io.ReadAll(io.LimitReader(os.Stdin, 1<<20))
 	return string(b), e
@@ -155,7 +155,7 @@ func dispatch(a []string) error {
 		if len(args) == 2 {
 			file = args[1]
 		}
-		raw, e := readSecret(file)
+		raw, e := readProfileInput(file)
 		if e != nil {
 			return e
 		}

@@ -15,12 +15,12 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-const version = "v0.2.2"
+const version = "v0.3.0"
 
 type option struct{ key, group, title, hint string }
 
 var actions = []option{
-	{"1", "Proxy", "Add a profile", "Paste a VLESS, Shadowsocks, Trojan or VMess link privately."},
+	{"1", "Proxy", "Add a profile", "Paste a VLESS, Shadowsocks, Trojan or VMess link (visible on screen)."},
 	{"2", "", "Start proxy", "Choose a saved profile to start HTTP and SOCKS5."},
 	{"3", "", "Stop proxy", "Disconnect this account’s running Xray process."},
 	{"4", "", "Run a command", "Run a trusted Bash command through the proxy."},
@@ -32,7 +32,7 @@ var actions = []option{
 	{"10", "", "Fetch to file", "Create an image archive without a Docker daemon."},
 	{"11", "", "Send via SFTP", "Resume an archive upload and send its checksum."},
 	{"12", "Network & tools", "DNS finder", "Compare resolvers and optionally change link DNS."},
-	{"13", "", "APT mirrors", "Select a repository for rahKit’s APT operations."},
+	{"13", "", "APT mirrors", "Benchmark, switch or restore system APT repositories."},
 	{"14", "", "Connection diagnostics", "Compare direct and proxied HTTPS connectivity."},
 	{"15", "", "CLI reference", "Show commands for scripting and automation."},
 	{"16", "", "Uninstall rahKit", "Remove the program and choose whether to keep your data."},

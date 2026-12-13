@@ -2,7 +2,7 @@
 
 Run commands through Xray, install Docker, and move images between Linux servers when international connectivity is unreliable.
 
-**Ubuntu & Debian** · **AMD64 & ARM64** · [Download v0.2.2](https://github.com/mojtabaesl/rahKit/releases/tag/v0.2.2) · [Uninstall](#uninstall) · [Troubleshooting](#troubleshooting)
+**Ubuntu & Debian** · **AMD64 & ARM64** · [Download v0.3.0](https://github.com/mojtabaesl/rahKit/releases/tag/v0.3.0) · [APT mirrors](#apt-mirror-manager) · [Uninstall](#uninstall) · [Troubleshooting](#troubleshooting)
 
 Each bundle includes rahKit, Xray and the crane registry client. You can start the proxy without installing packages, running APT or compiling Go.
 
@@ -18,7 +18,7 @@ Each bundle includes rahKit, Xray and the crane registry client. You can start t
 Run this on the **Linux VPS** as root or as a user with `sudo`. It needs Bash, `curl`, `tar`, `gzip` and `sha256sum`.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mojtabaesl/rahKit/v0.2.2/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mojtabaesl/rahKit/v0.3.0/install.sh | bash
 ```
 
 Open the menu from **any directory**. The capital **K** matters.
@@ -29,9 +29,9 @@ rahKit
 
 Use **↑ / ↓** or **j / k** to move, type a number to jump and press **Enter** to select. **Esc** returns from a picker or closes the main menu. Use `rahKit help` for direct commands.
 
-The [installer](https://github.com/mojtabaesl/rahKit/blob/v0.2.2/install.sh) detects your CPU and verifies the release against a pinned SHA-256 digest. It links `/usr/local/bin/rahKit` to the versioned program under `/usr/local/lib/rahKit/`. It leaves shell settings and Docker unchanged. If your PATH omits `/usr/local/bin`, run `/usr/local/bin/rahKit`.
+The [installer](https://github.com/mojtabaesl/rahKit/blob/v0.3.0/install.sh) detects your CPU and verifies the release against a pinned SHA-256 digest. It links `/usr/local/bin/rahKit` to the versioned program under `/usr/local/lib/rahKit/`. It leaves shell settings and Docker unchanged. If your PATH omits `/usr/local/bin`, run `/usr/local/bin/rahKit`.
 
-**Upgrading from v0.2.0?** Run the new installer above and check `rahKit --version`. Existing profiles stay in place. If Xray is running, use `rahKit stop` and `rahKit start` to switch it to the new bundle.
+**Upgrading from v0.2.x?** Run the new installer above and check `rahKit --version`. Existing profiles stay in place. If Xray is running, use `rahKit stop` and `rahKit start` to switch it to the new bundle.
 
 **Upgrading from v0.1.0?** If the old proxy is running, stop it with `~/rahKit/rahkit stop` first. Run the new installer above, then `rahKit profiles` and `rahKit start`. The original folder stays in place. The v0.1.0 installer still installs the old portable version.
 
@@ -45,12 +45,12 @@ Only the computer downloading the files needs GitHub access. If the two VPSs can
 
 ### 1. Check the VPS architecture
 
-Run `uname -m` **on the target VPS**. On a connected computer, download [install.sh](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/install.sh) and the **Linux bundle** from the matching row. The installer has the expected checksums built in.
+Run `uname -m` **on the target VPS**. On a connected computer, download [install.sh](https://github.com/mojtabaesl/rahKit/releases/download/v0.3.0/install.sh) and the **Linux bundle** from the matching row. The installer has the expected checksums built in.
 
 | VPS output | Linux bundle | Checksum |
 | --- | --- | --- |
-| `x86_64` or `amd64` | [rahKit-linux-amd64.tar.gz](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/rahKit-linux-amd64.tar.gz) | [rahKit-linux-amd64.tar.gz.sha256](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/rahKit-linux-amd64.tar.gz.sha256) |
-| `aarch64` or `arm64` | [rahKit-linux-arm64.tar.gz](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/rahKit-linux-arm64.tar.gz) | [rahKit-linux-arm64.tar.gz.sha256](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/rahKit-linux-arm64.tar.gz.sha256) |
+| `x86_64` or `amd64` | [rahKit-linux-amd64.tar.gz](https://github.com/mojtabaesl/rahKit/releases/download/v0.3.0/rahKit-linux-amd64.tar.gz) | [rahKit-linux-amd64.tar.gz.sha256](https://github.com/mojtabaesl/rahKit/releases/download/v0.3.0/rahKit-linux-amd64.tar.gz.sha256) |
+| `aarch64` or `arm64` | [rahKit-linux-arm64.tar.gz](https://github.com/mojtabaesl/rahKit/releases/download/v0.3.0/rahKit-linux-arm64.tar.gz) | [rahKit-linux-arm64.tar.gz.sha256](https://github.com/mojtabaesl/rahKit/releases/download/v0.3.0/rahKit-linux-arm64.tar.gz.sha256) |
 
 Keep the original filenames. GitHub’s automatic **Source code** downloads omit the executables.
 
@@ -92,7 +92,7 @@ For the command line, start by naming your first profile.
 rahKit add main
 ```
 
-Paste one `vless://`, `ss://`, `trojan://` or `vmess://` link at the hidden prompt and press Enter. The link stays out of your shell history.
+Paste one `vless://`, `ss://`, `trojan://` or `vmess://` link and press Enter. **The link is visible as you paste** and may remain in terminal scrollback or a session recording. The prompt keeps it out of your shell history. For a private alternative, store the link in a protected file and use `rahKit add main /path/to/link.txt` instead.
 
 ```bash
 rahKit start main
@@ -231,33 +231,50 @@ If the target also needs Docker itself, use a trusted helper VPS with **the same
 
 Keep the target’s packages unchanged between steps. If dependencies are missing, check source compatibility and prepare a fresh snapshot in a new directory. Use a trusted channel for archives and checksums, since anyone who can replace both can also change the expected hash.
 
-## DNS and APT mirrors
+## APT mirror manager
 
-| Command | What it checks |
+Choose **13 → 1** in the menu or use the commands below. The benchmark runs on the VPS over its direct connection, even when Xray is running.
+
+```bash
+rahKit mirror test --iran
+```
+
+To select the fastest measured mirror and make it the default for **system-wide APT**, run this as root. Review the proposed URLs and files, then type `y` to apply. Pressing Enter cancels.
+
+```bash
+rahKit mirror auto
+```
+
+| Command | Effect |
 | --- | --- |
-| `rahKit doctor` | Direct and proxied HTTPS responses from GitHub, Docker and Debian |
-| `rahKit dns` | Public IPv4 answers and average lookup time from Iranian and international DNS resolvers |
-| `rahKit dns test 1.1.1.1 9.9.9.9` | Only the resolver addresses you supply |
-| `rahKit mirror` | Direct download time for release and update metadata for this OS |
+| `rahKit mirror test` | Benchmark all candidates without changing settings |
+| `rahKit mirror test --international` | Test only international candidates |
+| `rahKit mirror auto --iran` | Recommend the fastest Iranian archive and ask before applying |
+| `rahKit mirror pick` | Select a ranked result by number or paste an HTTPS URL |
+| `rahKit mirror apply HTTPS_URL` | Test a specific archive and preview a system-wide switch |
+| `rahKit mirror current` | Show recognized distribution sources and this account’s override |
+| `rahKit mirror restore` | Restore the previous backed-up configuration without requiring internet |
+| `rahKit mirror official` | Test and switch to the official distribution repositories |
 
-Testing leaves settings unchanged. DNS tests send queries directly to the listed resolvers. A fast public answer alone cannot prove correctness.
+**How ranking works.** Up to four tests run concurrently. Each checks release and update metadata for the distribution and CPU, then reads up to 1 MiB from the compressed package index. Results rank by measured KiB/s with response time as the tiebreaker. Ubuntu AMD64 has 10 Iranian and 11 international candidates. ARM64 and Debian use separate lists. These are sample speeds, which vary with network load.
 
-<details>
-<summary>Apply a resolver or mirror and undo the change</summary>
+**What changes.** rahKit checks the security suite separately before applying. Ubuntu can use a verified security suite on a mirror or the official security server. Debian uses its official security repository. Region filters apply to archive selection. Security checks and APT itself may still contact other hosts.
+
+Only recognized active distribution entries for this release are eligible in `/etc/apt/sources.list` and `/etc/apt/sources.list.d/*.list` or `*.sources`. Third-party repositories, disabled entries and unrecognized URLs stay unchanged. Complex deb822 entries with multiple URIs or folded URI or suite fields are skipped. Existing components, options and signing keys are preserved.
+
+**Recovery.** Before switching, rahKit saves changed files in a private timestamped backup under `/etc/apt/rahkit-backups/`. It runs `apt-get update` with strict error handling and restores the previous source files on failure. An unreachable third-party repository can also cause rollback. Manual restore refuses to overwrite subsequent edits. After restoring, run `apt-get update` when connected. Uninstalling rahKit leaves system APT settings and backups in place. Restore first if you want to undo the change.
+
+**Only change rahKit’s Docker installer.** Use `rahKit mirror set HTTPS_URL` to save a per-account override, or `rahKit mirror reset` to clear it. An existing override takes precedence over system sources for rahKit’s APT operations. Neither command changes system APT files.
+
+## DNS and connectivity
+
+`rahKit doctor` compares direct and proxied HTTPS responses. `rahKit dns` ranks Iranian and international DNS resolvers by public IPv4 answers and average lookup time. Use `rahKit dns test 1.1.1.1 9.9.9.9` to test only specific resolvers. Tests send queries directly to those resolvers and do not change DNS settings.
 
 On hosts with `systemd-resolved`, check `resolvectl status` and replace `eth0` with the actual interface. The change is temporary. Resetting reverts **all runtime overrides** on the interface.
 
 | Apply | Undo |
 | --- | --- |
 | `rahKit dns set eth0 1.1.1.1` | `rahKit dns reset eth0` |
-
-Choose a working mirror from the results for your distribution. The example below is for Ubuntu AMD64. Selection affects only rahKit’s APT operations. The official security repository must remain reachable.
-
-| Apply | Undo |
-| --- | --- |
-| `rahKit mirror set https://archive.ubuntu.com/ubuntu` | `rahKit mirror reset` |
-
-</details>
 
 ## Uninstall
 
@@ -275,7 +292,7 @@ rahKit uninstall
 
 Both removal options stop this account’s rahKit proxy. **Global removal affects all users** and may prompt for sudo. It removes the `rahKit` command and managed releases under `/usr/local/lib/rahKit/`. Have other users stop their proxies first. Their profiles and logs are left alone. Run the command as your usual account, since starting it with `sudo` selects root’s data.
 
-For a portable v0.2.2 bundle, run `./rahkit uninstall` inside the extracted folder. This removes only that portable copy. Uninstall leaves Docker, images, exported archives, system DNS settings and unrelated files untouched. If you also used an older portable copy at `~/rahKit`, remember that it shares its state with the global installation.
+For a portable bundle, run `./rahkit uninstall` inside the extracted folder. This removes only that portable copy. Uninstall leaves Docker, images, exported archives, system DNS settings and unrelated files untouched. If you also used an older portable copy at `~/rahKit`, remember that it shares its state with the global installation.
 
 ## Troubleshooting
 
