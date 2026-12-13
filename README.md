@@ -2,7 +2,7 @@
 
 Run commands through Xray, install Docker, and move images between Linux servers when international connectivity is unreliable.
 
-**Ubuntu & Debian** · **AMD64 & ARM64** · [Latest release](https://github.com/mojtabaesl/rahKit/releases/latest) · [APT mirrors](#apt-mirror-manager) · [Uninstall](#uninstall) · [Troubleshooting](#troubleshooting)
+**Ubuntu & Debian** · **AMD64 & ARM64** · [Latest release](https://github.com/mojtabaesl/rahKit/releases/latest) · [APT mirrors](#apt-mirror-manager) · [Update](#update-rahkit) · [Uninstall](#uninstall) · [Troubleshooting](#troubleshooting)
 
 Each bundle includes RahKit, Xray and the crane registry client. You can start the proxy without installing packages, running APT or compiling Go.
 
@@ -31,13 +31,28 @@ Use **↑ / ↓** or **j / k** to move, type a number to jump and press **Enter*
 
 The [installer](https://github.com/mojtabaesl/rahKit/releases/latest/download/install.sh) detects your CPU and verifies the release against a pinned SHA-256 digest. It links `/usr/local/bin/rahkit` to the versioned program under `/usr/local/lib/rahKit/`. It leaves shell settings and Docker unchanged. If your PATH omits `/usr/local/bin`, run `/usr/local/bin/rahkit`.
 
-**Updating a global installation?** Rerun the same command and check `rahkit --version`. The installer replaces the old managed `rahKit` command with `rahkit`. Update any scripts that used the old spelling. Existing profiles stay in place. If Xray is running, use `rahkit stop` and `rahkit start` to switch it to the new bundle.
+**Upgrading from v0.3.3 or earlier?** Rerun the installer once and check `rahkit --version`. After that, use [the built-in updater](#update-rahkit). The installer replaces the old managed `rahKit` command with `rahkit`. Update any scripts that used the old spelling. Existing profiles stay in place. If Xray is running, use `rahkit stop` and `rahkit start` to switch it to the new bundle.
 
 **Upgrading from v0.1.0?** If the old proxy is running, stop it with `~/rahKit/rahkit stop` first. Run the new installer above, then `rahkit profiles` and `rahkit start`. The original folder stays in place. The v0.1.0 installer still installs the old portable version.
 
 > Profiles, logs and settings live in `~/rahKit/state/` for each account. Use the same account for all proxy operations. To install Docker through the proxy, enter a root session with `sudo -i` before adding and starting the profile. A regular user’s profile is separate from root’s.
 
 Next, [add a profile and test the connection](#start-the-proxy).
+
+## Update RahKit
+
+Choose **17 → Update RahKit** or run `rahkit update`. RahKit shows the installed and latest stable versions. Type `y` to update the global installation for all users. Press Enter to cancel.
+
+```bash
+rahkit update --check
+rahkit update
+```
+
+The first command only checks for updates. The second uses this account’s running Xray proxy when available and connects directly otherwise. Use `rahkit update --direct` to bypass Xray.
+
+RahKit verifies the installer against GitHub’s SHA-256 digest. The installer checks the Linux bundle before switching the global command. Run `rahkit` again to open the new menu. Profiles stay in place. A running Xray keeps its current version until you run `rahkit stop` and `rahkit start`.
+
+If GitHub is unreachable, use [manual transfer](#transfer-rahkit-manually). Portable copies support `--check` only. To upgrade a portable copy, extract the new bundle separately, stop Xray and copy your private `state/` directory into the new folder.
 
 ## Transfer RahKit manually
 

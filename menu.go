@@ -146,14 +146,20 @@ func menu() error {
 			a = []string{"doctor"}
 		case "15":
 			a = []string{"help"}
-		case "16":
-			removed, err := uninstall(nil, reader)
+		case "16", "17":
+			action := uninstall
+			if key == "17" {
+				action = update
+			}
+			exitMenu, err := action(nil, reader)
 			if err != nil {
 				fmt.Println(paint(amber.Render("  ✕ ")), err)
-				ask("Enter to return")
 			}
-			if removed {
+			if exitMenu {
 				return err
+			}
+			if err != nil || key == "17" {
+				ask("Enter to return")
 			}
 			continue
 		default:

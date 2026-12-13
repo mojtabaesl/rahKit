@@ -15,7 +15,7 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-const version = "v0.3.3"
+const version = "v0.4.0"
 
 type option struct{ key, group, title, hint string }
 
@@ -36,6 +36,7 @@ var actions = []option{
 	{"14", "", "Connection diagnostics", "Compare direct and proxied HTTPS connectivity."},
 	{"15", "", "CLI reference", "Show commands for scripting and automation."},
 	{"16", "", "Uninstall RahKit", "Remove the program and choose whether to keep your data."},
+	{"17", "", "Update RahKit", "Check GitHub for a newer release and confirm before installing."},
 	{"0", "", "Exit", "Leave the menu. A running proxy will stay online."},
 }
 var installOptions = []option{

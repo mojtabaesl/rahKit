@@ -34,6 +34,7 @@ const usage = `RahKit   |   Linux VPS toolkit
   mirror pick | apply HTTPS_URL | official   switch system APT sources
   mirror current | restore             inspect sources or undo last change
   mirror set HTTPS_URL | reset         RahKit-only override
+  update [--check] [--direct]       check or install the latest GitHub release
   uninstall [--keep | --purge]      remove RahKit after confirmation
 
 IMAGES can also be -f compose.yml with Docker Compose v2.
@@ -121,6 +122,9 @@ func dispatch(a []string) error {
 		return ""
 	}
 	switch action {
+	case "update":
+		_, err := update(args, bufio.NewReader(os.Stdin))
+		return err
 	case "uninstall":
 		_, err := uninstall(args, bufio.NewReader(os.Stdin))
 		return err
