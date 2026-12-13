@@ -187,7 +187,7 @@ func pullMenu(tty, direct bool, ask func(string) string) ([]string, error) {
 		for _, item := range m.items {
 			fmt.Printf("  [%s] %s\n", item.key, pullLabel(item.title, false))
 		}
-		answer := ask("Choose a number or type image names (example: nginx:latest redis:7)\n    Use --direct first to skip Xray. Enter " + m.items[len(m.items)-2].key + " for Compose help")
+		answer := ask("Choose a number or type image names (example: nginx:latest redis:7)\n    Enter " + m.items[len(m.items)-2].key + " for Compose help")
 		if strings.HasPrefix(answer, "--direct ") {
 			m.direct = true
 			answer = strings.TrimSpace(strings.TrimPrefix(answer, "--direct "))

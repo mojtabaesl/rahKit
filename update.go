@@ -58,6 +58,10 @@ func update(args []string, reader *bufio.Reader) (bool, error) {
 			return false, errors.New("usage: rahkit update [--check] [--direct]")
 		}
 	}
+	return runUpdate(check, proxy, reader)
+}
+
+func runUpdate(check, proxy bool, reader *bufio.Reader) (bool, error) {
 	connection := "direct"
 	if proxy {
 		connection = "Xray"

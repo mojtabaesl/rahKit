@@ -66,3 +66,13 @@ esac
 		})
 	}
 }
+
+func TestChooseConnection(t *testing.T) {
+	testHome(t)
+	for _, key := range []string{"1", "2", "0", ""} {
+		direct, back, err := chooseConnection(false, func(string) string { return key })
+		if direct != (key == "2") || back != (key == "0" || key == "") || (err != nil) != (key == "1") {
+			t.Fatalf("key %q direct=%t back=%t err=%v", key, direct, back, err)
+		}
+	}
+}

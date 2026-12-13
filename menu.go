@@ -10,6 +10,41 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
+func chooseConnection(tty bool, ask func(string) string) (direct, back bool, err error) {
+	options := []option{
+		{"1", "", "Through Xray", "Use the running Xray proxy for this download."},
+		{"2", "", "Direct connection", "Connect without using the proxy."},
+		{"0", "", "Back", "Return to the main menu."},
+	}
+	index := 0
+	if !ready() {
+		options[0].title += " (stopped)"
+		options[0].hint = "Start Xray from the main menu first."
+		index = 1
+	}
+	var key string
+	if tty {
+		n, e := choose("Choose connection", options, index)
+		if e != nil || n < 0 {
+			return false, true, e
+		}
+		key = options[n].key
+	} else {
+		for _, item := range options {
+			fmt.Printf("  [%s] %s\n", item.key, item.title)
+		}
+		key = ask("Choose connection")
+	}
+	switch key {
+	case "1":
+		return false, false, requireProxy()
+	case "2":
+		return true, false, nil
+	default:
+		return false, true, nil
+	}
+}
+
 func menu() error {
 	reader := bufio.NewReader(os.Stdin)
 	tty := interactive()
@@ -52,6 +87,20 @@ func menu() error {
 				fmt.Printf("  [%s] %s\n", item.key, item.title)
 			}
 			key = ask("Select")
+		}
+		var direct bool
+		if key == "7" || key == "10" || key == "17" {
+			var back bool
+			var err error
+			direct, back, err = chooseConnection(tty, ask)
+			if err != nil {
+				fmt.Println(paint(amber.Render("  ✕ ")), err)
+				ask("Enter to return")
+				continue
+			}
+			if back {
+				continue
+			}
 		}
 		var a []string
 		switch key {
@@ -104,7 +153,7 @@ func menu() error {
 				a = append(a, ask("Directory"))
 			}
 		case "7":
-			args, err := pullMenu(tty, false, ask)
+			args, err := pullMenu(tty, direct, ask)
 			if err != nil {
 				fmt.Println(paint(amber.Render("  ✕ ")), err)
 				ask("Enter to return")
@@ -120,7 +169,7 @@ func menu() error {
 			a = []string{"import", ask("Archive path")}
 		case "10":
 			a = []string{"fetch"}
-			if ask("Use direct connection? [y/N]") == "y" {
+			if direct {
 				a = append(a, "--direct")
 			}
 			a = append(a, "--platform="+fallback(ask("Platform [linux/"+runtime.GOARCH+"]"), "linux/"+runtime.GOARCH), ask("New .tar path"))
@@ -147,11 +196,13 @@ func menu() error {
 		case "15":
 			a = []string{"help"}
 		case "16", "17":
-			action := uninstall
+			var exitMenu bool
+			var err error
 			if key == "17" {
-				action = update
+				exitMenu, err = runUpdate(false, !direct, reader)
+			} else {
+				exitMenu, err = uninstall(nil, reader)
 			}
-			exitMenu, err := action(nil, reader)
 			if err != nil {
 				fmt.Println(paint(amber.Render("  ✕ ")), err)
 			}

@@ -41,7 +41,7 @@ Next, [add a profile and test the connection](#start-the-proxy).
 
 ## Update RahKit
 
-Choose **17 → Update RahKit** or run `rahkit update`. RahKit shows the installed and latest stable versions. Type `y` to update the global installation for all users. Press Enter to cancel.
+Choose **17 → Update RahKit**. Use **↑ / ↓** to highlight **Through Xray** or **Direct connection**, then press **Enter**. Press **Esc** to go back. RahKit shows the installed and latest stable versions. Type `y` to update the global installation for all users. Press Enter to cancel.
 
 ```bash
 rahkit update --check
@@ -190,7 +190,7 @@ Choose the registry that matches the image name in your Compose file. Other pres
 
 After pressing **c**, type just the image names, without `docker pull`. For example, enter `nginx:latest redis:7-alpine` to pull both images. To use a Compose file, enter `-f` followed by its path. Press **Enter** to pull these images along with any checked ones. Press **Enter** on an empty line to cancel the whole pull.
 
-Xray is the default and must be running for proxy downloads. Use `rahkit pull --direct` to open the picker in direct mode. Pulling loads images into local Docker without starting containers.
+In the menu, **Pull images** and **Fetch to file** let you choose **Through Xray** or **Direct connection** with the arrow keys. The CLI defaults to Xray, which must be running for proxy downloads. Use `rahkit pull --direct` to open the picker in direct mode. Pulling loads images into local Docker without starting containers.
 
 To skip the picker, pass image names directly. This also works in scripts.
 
