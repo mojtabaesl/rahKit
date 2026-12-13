@@ -33,11 +33,11 @@ func TestPullPicker(t *testing.T) {
 		want  []string
 	}{
 		{"default", pullKeys(false, tea.KeyEnter), "", []string{node}},
-		{"jump", pullKeys(true, '2', tea.KeyEnter), "", []string{"--direct", nginx}},
-		{"batch", pullKeys(false, ' ', tea.KeyDown, ' ', 'd', tea.KeyDown, tea.KeyEnter), "", []string{"--direct", node, nginx}},
-		{"uncheck", pullKeys(true, ' ', ' ', '2', 'd', tea.KeyEnter), "", []string{nginx}},
+		{"jump", pullKeys(true, '5', tea.KeyEnter), "", []string{"--direct", nginx}},
+		{"batch", pullKeys(false, ' ', '5', ' ', 'd', tea.KeyDown, tea.KeyEnter), "", []string{"--direct", node, nginx}},
+		{"uncheck", pullKeys(true, ' ', ' ', '5', 'd', tea.KeyEnter), "", []string{nginx}},
 		{"custom", pullKeys(false, 'c'), "example.org/app:dev redis:7", []string{"example.org/app:dev", "redis:7"}},
-		{"combine", pullKeys(false, ' ', '1', '1', tea.KeyEnter), "--direct " + node + " " + nginx, []string{"--direct", node, nginx}},
+		{"combine", pullKeys(false, ' ', '1', '3', tea.KeyEnter), "--direct " + node + " " + nginx, []string{"--direct", node, nginx}},
 		{"back", pullKeys(true, ' ', '0', tea.KeyEnter), "", nil},
 		{"cancel", pullKeys(false, ' ', tea.KeyEscape), "", nil},
 		{"blank", pullKeys(false, ' ', 'c'), "", nil},
@@ -49,6 +49,34 @@ func TestPullPicker(t *testing.T) {
 				t.Fatalf("got %v, %v, want %v", got, err, tc.want)
 			}
 		})
+	}
+}
+
+func TestPasarGuardPresets(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m := newPullPicker(false)
+	for _, tc := range []struct {
+		key        rune
+		label, ref string
+	}{
+		{'1', "pasarguard/node:latest (Docker)", "pasarguard/node:latest"},
+		{'2', "pasarguard/node:latest (GitHub)", "ghcr.io/pasarguard/node:latest"},
+		{'3', "pasarguard/panel:latest (Docker)", "pasarguard/panel:latest"},
+		{'4', "pasarguard/panel:latest (GitHub)", "ghcr.io/pasarguard/panel:latest"},
+	} {
+		if !strings.Contains(m.View().Content, string(tc.key)+"  [ ] "+tc.label) {
+			t.Errorf("missing label %q", tc.label)
+		}
+		picked := pullKeys(false, tc.key, tea.KeyEnter)
+		got, err := picked.arguments(nil)
+		if err != nil || !slices.Equal(got, []string{tc.ref}) {
+			t.Errorf("key %c got %v, %v", tc.key, got, err)
+		}
+	}
+	m.width = 32
+	short := m.View().Content
+	if !strings.Contains(short, "panel (Docker)") || !strings.Contains(short, "panel (GitHub)") {
+		t.Errorf("missing registry on narrow terminal: %s", short)
 	}
 }
 
@@ -74,7 +102,7 @@ echo redis:7
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir)
-	m := pullKeys(false, '2', ' ', 'c')
+	m := pullKeys(false, '5', ' ', 'c')
 	got, err := m.arguments(func(string) string { return "-f /srv/my app/compose.yml" })
 	if err != nil || !slices.Equal(got, []string{"nginx:latest", "redis:7"}) {
 		t.Fatalf("got %v, %v", got, err)

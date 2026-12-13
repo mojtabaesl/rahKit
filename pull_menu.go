@@ -9,18 +9,35 @@ import (
 
 // Presets contain the exact registry references passed to crane.
 var pullOptions = []option{
-	{"1", "Quick picks", "pasarguard/node:latest", "PasarGuard Node from Docker Hub."},
-	{"2", "", "nginx:latest", "Nginx web server and reverse proxy."},
-	{"3", "", "nginx:alpine", "Smaller Alpine-based Nginx image."},
-	{"4", "", "ghcr.io/pasarguard/node:latest", "PasarGuard Node from GitHub Container Registry."},
-	{"5", "", "caddy:2-alpine", "Caddy web server and reverse proxy."},
-	{"6", "Data stores", "redis:7-alpine", "Redis cache and data store."},
-	{"7", "", "postgres:16-alpine", "PostgreSQL database."},
-	{"8", "", "mariadb:11", "MariaDB database."},
-	{"9", "Utilities", "alpine:latest", "Minimal Linux environment."},
-	{"10", "", "hello-world:latest", "Small image for testing a pull."},
-	{"11", "Other", "Custom image or Compose file", "Enter image names or -f compose.yml. Adds to checked images."},
+	{"1", "PasarGuard", "pasarguard/node:latest", "PasarGuard Node from Docker Hub."},
+	{"2", "", "ghcr.io/pasarguard/node:latest", "PasarGuard Node from GitHub Container Registry."},
+	{"3", "", "pasarguard/panel:latest", "PasarGuard Panel from Docker Hub."},
+	{"4", "", "ghcr.io/pasarguard/panel:latest", "PasarGuard Panel from GitHub Container Registry."},
+	{"5", "Web servers", "nginx:latest", "Nginx web server and reverse proxy."},
+	{"6", "", "nginx:alpine", "Smaller Alpine-based Nginx image."},
+	{"7", "", "caddy:2-alpine", "Caddy web server and reverse proxy."},
+	{"8", "Data stores", "redis:7-alpine", "Redis cache and data store."},
+	{"9", "", "postgres:16-alpine", "PostgreSQL database."},
+	{"10", "", "mariadb:11", "MariaDB database."},
+	{"11", "Utilities", "alpine:latest", "Minimal Linux environment."},
+	{"12", "", "hello-world:latest", "Small image for testing a pull."},
+	{"13", "Other", "Custom image or Compose file", "Enter image names or -f compose.yml. Adds to checked images."},
 	{"0", "", "Back", "Cancel without pulling any images."},
+}
+
+// Keep registry labels out of the image references passed to crane.
+func pullLabel(ref string, compact bool) string {
+	name, github := strings.CutPrefix(ref, "ghcr.io/")
+	if !strings.HasPrefix(name, "pasarguard/") {
+		return ref
+	}
+	if compact {
+		name = strings.TrimSuffix(strings.TrimPrefix(name, "pasarguard/"), ":latest")
+	}
+	if github {
+		return name + " (GitHub)"
+	}
+	return name + " (Docker)"
 }
 
 type pullPicker struct {
@@ -83,7 +100,7 @@ func (m pullPicker) View() tea.View {
 		if m.marked[i] {
 			mark = "[✓] "
 		}
-		m.items[i].title = mark + m.items[i].title
+		m.items[i].title = mark + pullLabel(m.items[i].title, m.width < 47)
 	}
 	if len(m.marked) > 0 && m.index < len(m.items)-2 {
 		m.items[m.index].hint = "Enter pulls only checked images. Space toggles a check."
@@ -147,7 +164,7 @@ func pullMenu(tty, direct bool, ask func(string) string) ([]string, error) {
 		m = result.(pullPicker)
 	} else {
 		for _, item := range m.items {
-			fmt.Printf("  [%s] %s\n", item.key, item.title)
+			fmt.Printf("  [%s] %s\n", item.key, pullLabel(item.title, false))
 		}
 		answer := ask("[--direct] number, image names or -f compose.yml")
 		if strings.HasPrefix(answer, "--direct ") {

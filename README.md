@@ -154,7 +154,15 @@ Check the engine with `docker info` and the Compose plugin with `docker compose 
 
 ## Pull images
 
-Choose **7 → Pull images** or run `rahkit pull` in a terminal. The picker starts with `pasarguard/node:latest` and `nginx:latest`. It also includes Nginx Alpine, [PasarGuard Node on GHCR](https://github.com/PasarGuard/node/blob/main/docker-compose.yml), Caddy, Redis, PostgreSQL, MariaDB, Alpine and Hello World.
+Choose **7 → Pull images** or run `rahkit pull` in a terminal. The first four choices are [PasarGuard Node](https://github.com/PasarGuard/node/blob/main/docker-compose.yml) and [PasarGuard Panel](https://github.com/PasarGuard/panel/blob/main/docker-compose.yml), each available from Docker Hub and GitHub Container Registry.
+
+| Quick pick | Docker Hub | GitHub Container Registry |
+| --- | --- | --- |
+| Node | **1** · `pasarguard/node:latest` | **2** · `ghcr.io/pasarguard/node:latest` |
+| Panel | **3** · `pasarguard/panel:latest` | **4** · `ghcr.io/pasarguard/panel:latest` |
+
+Choose the registry that matches the image name in your Compose file. Other presets include Nginx, Nginx Alpine, Caddy, Redis, PostgreSQL, MariaDB, Alpine and Hello World.
+
 
 | Key | Action |
 | --- | --- |
