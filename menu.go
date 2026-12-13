@@ -41,9 +41,9 @@ func menu() error {
 			selected = n
 			key = actions[n].key
 			fmt.Print("\033[H\033[2J")
-			fmt.Println(paint(cyan.Render("  ◆ rahKit  ") + pink.Render(actions[n].title) + "\n  " + dim.Render(actions[n].hint) + "\n"))
+			fmt.Println(paint(cyan.Render("  ◆ RahKit  ") + pink.Render(actions[n].title) + "\n  " + dim.Render(actions[n].hint) + "\n"))
 		} else {
-			fmt.Println("rahKit", version)
+			fmt.Println("RahKit", version)
 			status()
 			for _, item := range actions {
 				if item.group != "" {
@@ -104,7 +104,16 @@ func menu() error {
 				a = append(a, ask("Directory"))
 			}
 		case "7":
-			a = append([]string{"pull"}, strings.Fields(ask("[--direct] image:tag ... or -f compose.yml"))...)
+			args, err := pullMenu(tty, false, ask)
+			if err != nil {
+				fmt.Println(paint(amber.Render("  ✕ ")), err)
+				ask("Enter to return")
+				continue
+			}
+			if len(args) == 0 {
+				continue
+			}
+			a = append([]string{"pull"}, args...)
 		case "8":
 			a = append([]string{"export", ask("New .tar.gz path")}, strings.Fields(ask("Images or -f compose.yml"))...)
 		case "9":

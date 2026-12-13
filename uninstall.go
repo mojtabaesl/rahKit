@@ -75,7 +75,7 @@ func planRemoval() (removalPlan, error) {
 		if filepath.Base(lib) != "lib" || filepath.Base(base) != "rahKit" || filepath.Base(home) != version || !regularFile(local(".global")) {
 			return plan, errors.New("unrecognized global installation")
 		}
-		plan.link = filepath.Join(prefix, "bin", "rahKit")
+		plan.link = filepath.Join(prefix, "bin", "rahkit")
 		target, err := os.Readlink(plan.link)
 		if err != nil || target != local("rahkit") {
 			return plan, fmt.Errorf("expected %s to point to this release, refusing removal", plan.link)
@@ -188,7 +188,7 @@ func purgeState() error {
 
 func uninstall(args []string, reader *bufio.Reader) (bool, error) {
 	if len(args) > 1 || len(args) == 1 && args[0] != "--purge" && args[0] != "--keep" {
-		return false, errors.New("usage: rahKit uninstall [--keep | --purge]")
+		return false, errors.New("usage: rahkit uninstall [--keep | --purge]")
 	}
 	plan, err := planRemoval()
 	if err != nil {
@@ -226,7 +226,7 @@ func uninstall(args []string, reader *bufio.Reader) (bool, error) {
 	} else {
 		fmt.Println("Remove this portable copy from", home)
 	}
-	fmt.Println("Stop this account’s rahKit proxy. Keep Docker, images and exported archives.")
+	fmt.Println("Stop this account’s RahKit proxy. Keep Docker, images and exported archives.")
 	token := "UNINSTALL"
 	if purge {
 		token = "PURGE"
@@ -267,6 +267,6 @@ func uninstall(args []string, reader *bufio.Reader) (bool, error) {
 			}
 		}
 	}
-	fmt.Println("rahKit uninstalled.")
+	fmt.Println("RahKit uninstalled.")
 	return true, nil
 }

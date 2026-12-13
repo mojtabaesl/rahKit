@@ -40,7 +40,7 @@ func isolatedInstall(t *testing.T, global bool) string {
 		if err := os.Mkdir(filepath.Join(base, "bin"), 0755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.Symlink(local("rahkit"), filepath.Join(base, "bin", "rahKit")); err != nil {
+		if err := os.Symlink(local("rahkit"), filepath.Join(base, "bin", "rahkit")); err != nil {
 			t.Fatal(err)
 		}
 	} else {
@@ -92,7 +92,7 @@ func TestUninstallModes(t *testing.T) {
 					expectFile(t, path, keep)
 				}
 				if global {
-					expectFile(t, filepath.Join(base, "bin", "rahKit"), false)
+					expectFile(t, filepath.Join(base, "bin", "rahkit"), false)
 					expectFile(t, filepath.Join(base, "lib", "rahKit", "v0.2.0"), false)
 					expectFile(t, filepath.Join(base, "lib", "rahKit", "v3.0.0", "rahkit"), true)
 				}
@@ -133,7 +133,7 @@ func TestUninstallRejectsRedirect(t *testing.T) {
 	if err := os.Remove(local("bin")); err != nil {
 		t.Fatal(err)
 	}
-	link := filepath.Join(base, "bin", "rahKit")
+	link := filepath.Join(base, "bin", "rahkit")
 	if err := os.Remove(link); err != nil {
 		t.Fatal(err)
 	}

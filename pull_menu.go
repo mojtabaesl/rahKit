@@ -1,0 +1,168 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+)
+
+// Presets contain the exact registry references passed to crane.
+var pullOptions = []option{
+	{"1", "Quick picks", "pasarguard/node:latest", "PasarGuard Node from Docker Hub."},
+	{"2", "", "nginx:latest", "Nginx web server and reverse proxy."},
+	{"3", "", "nginx:alpine", "Smaller Alpine-based Nginx image."},
+	{"4", "", "ghcr.io/pasarguard/node:latest", "PasarGuard Node from GitHub Container Registry."},
+	{"5", "", "caddy:2-alpine", "Caddy web server and reverse proxy."},
+	{"6", "Data stores", "redis:7-alpine", "Redis cache and data store."},
+	{"7", "", "postgres:16-alpine", "PostgreSQL database."},
+	{"8", "", "mariadb:11", "MariaDB database."},
+	{"9", "Utilities", "alpine:latest", "Minimal Linux environment."},
+	{"10", "", "hello-world:latest", "Small image for testing a pull."},
+	{"11", "Other", "Custom image or Compose file", "Enter image names or -f compose.yml. Adds to checked images."},
+	{"0", "", "Back", "Cancel without pulling any images."},
+}
+
+type pullPicker struct {
+	picker
+	direct bool
+	marked map[int]bool
+}
+
+func newPullPicker(direct bool) pullPicker {
+	return pullPicker{picker: picker{items: pullOptions, width: 80, height: 24}, direct: direct, marked: make(map[int]bool)}
+}
+
+func (m pullPicker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if press, ok := msg.(tea.KeyPressMsg); ok {
+		switch press.String() {
+		case "d", "D":
+			m.direct = !m.direct
+			m.digits = ""
+			return m, nil
+		case "c", "C":
+			m.index = len(m.items) - 2
+			m.chosen = true
+			return m, tea.Quit
+		case "space", " ":
+			if m.index < len(m.items)-2 {
+				if m.marked[m.index] {
+					delete(m.marked, m.index)
+				} else {
+					m.marked[m.index] = true
+				}
+				m.digits = ""
+				return m, nil
+			}
+		}
+	}
+	updated, cmd := m.picker.Update(msg)
+	m.picker = updated.(picker)
+	return m, cmd
+}
+
+func (m pullPicker) View() tea.View {
+	route := "Xray"
+	if m.direct {
+		route = "Direct"
+	}
+	m.title = "Pull · " + route
+	if len(m.marked) > 0 {
+		m.title += fmt.Sprintf(" · %d checked", len(m.marked))
+	}
+	m.controls = "↑↓ move   Space check   Enter pull   c custom   d route   Esc back"
+	if m.width < 71 {
+		m.controls = "Space check  ↵ pull  c custom  d route"
+	}
+	if m.width < 43 {
+		m.controls = "Space ✓  ↵ pull  c add  d net"
+	}
+	m.items = append([]option(nil), m.items...)
+	for i := 0; i < len(m.items)-2; i++ {
+		mark := "[ ] "
+		if m.marked[i] {
+			mark = "[✓] "
+		}
+		m.items[i].title = mark + m.items[i].title
+	}
+	if len(m.marked) > 0 && m.index < len(m.items)-2 {
+		m.items[m.index].hint = "Enter pulls only checked images. Space toggles a check."
+	}
+	return m.picker.View()
+}
+
+func (m pullPicker) arguments(ask func(string) string) ([]string, error) {
+	if !m.chosen || m.items[m.index].key == "0" {
+		return nil, nil
+	}
+	var refs []string
+	for i, item := range m.items {
+		if m.marked[i] {
+			refs = append(refs, item.title)
+		}
+	}
+	if m.index == len(m.items)-2 {
+		raw := strings.TrimSpace(ask("Image name(s) or -f compose.yml (Enter cancels)"))
+		if raw == "" {
+			return nil, nil
+		}
+		fields := strings.Fields(raw)
+		if fields[0] == "--direct" {
+			m.direct = true
+			fields = fields[1:]
+		}
+		if len(fields) > 1 && fields[0] == "-f" {
+			fields = []string{"-f", strings.Join(fields[1:], " ")}
+		}
+		custom, err := imageList(fields)
+		if err != nil {
+			return nil, err
+		}
+		refs = append(refs, custom...)
+	} else if len(refs) == 0 {
+		refs = append(refs, m.items[m.index].title)
+	}
+	var args []string
+	if m.direct {
+		args = append(args, "--direct")
+	}
+	seen := map[string]bool{}
+	for _, ref := range refs {
+		if !seen[ref] {
+			args = append(args, ref)
+			seen[ref] = true
+		}
+	}
+	return args, nil
+}
+
+func pullMenu(tty, direct bool, ask func(string) string) ([]string, error) {
+	m := newPullPicker(direct)
+	if tty {
+		m.refresh()
+		result, err := tea.NewProgram(m).Run()
+		if err != nil {
+			return nil, err
+		}
+		m = result.(pullPicker)
+	} else {
+		for _, item := range m.items {
+			fmt.Printf("  [%s] %s\n", item.key, item.title)
+		}
+		answer := ask("[--direct] number, image names or -f compose.yml")
+		if strings.HasPrefix(answer, "--direct ") {
+			m.direct = true
+			answer = strings.TrimSpace(strings.TrimPrefix(answer, "--direct "))
+		}
+		m.chosen = true
+		for i, item := range m.items {
+			if answer == item.key {
+				m.index = i
+				return m.arguments(ask)
+			}
+		}
+		m.index = len(m.items) - 2
+		return m.arguments(func(string) string { return answer })
+	}
+	return m.arguments(ask)
+}

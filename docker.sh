@@ -2,7 +2,7 @@
 # Called by rahkit. Use distro packages and signed APT repositories.
 set -euo pipefail
 umask 022
-state_dir="${1:?Missing rahKit state directory}"
+state_dir="${1:?Missing RahKit state directory}"
 shift
 . /etc/os-release
 case "$ID" in ubuntu|debian) ;; *) echo "Ubuntu or Debian required" >&2; exit 1 ;; esac

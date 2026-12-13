@@ -251,7 +251,7 @@ func (s aptSystem) apply(ctx context.Context, b aptBackup) error {
 
 func (s aptSystem) restore(b aptBackup, path string) error {
 	if path == "" {
-		return errors.New("no previous rahKit APT backup for this release")
+		return errors.New("no previous RahKit APT backup for this release")
 	}
 	// Check all files before touching any of them. A partially interrupted
 	// apply can leave a mix of originals and replacements.
@@ -296,7 +296,7 @@ func (s aptSystem) change(base, security string, restore bool, ask func(string) 
 	var plan aptBackup
 	if restore {
 		if path == "" {
-			return errors.New("no previous rahKit APT backup for this release")
+			return errors.New("no previous RahKit APT backup for this release")
 		}
 		fmt.Println("Restore from", path)
 		plan = previous
@@ -321,7 +321,7 @@ func (s aptSystem) change(base, security string, restore bool, ask func(string) 
 		fmt.Println("File:", filepath.Join(s.dir, f.Name))
 	}
 	if regularFile(state("mirror.list")) {
-		fmt.Println("The separate rahKit-only override remains active. Use rahKit mirror reset to clear it.")
+		fmt.Println("The separate RahKit-only override remains active. Use rahkit mirror reset to clear it.")
 	}
 	if !strings.EqualFold(ask("Apply system-wide changes? [y/N]"), "y") {
 		fmt.Println("Cancelled.")
@@ -335,6 +335,6 @@ func (s aptSystem) change(base, security string, restore bool, ask func(string) 
 	if err = s.apply(ctx, plan); err != nil {
 		return err
 	}
-	fmt.Println("APT update succeeded. Use rahKit mirror restore to undo.")
+	fmt.Println("APT update succeeded. Use rahkit mirror restore to undo.")
 	return nil
 }

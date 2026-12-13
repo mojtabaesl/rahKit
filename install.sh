@@ -3,7 +3,7 @@
 set -euo pipefail
 
 fail() {
-  printf 'rahKit: %s\n' "$*" >&2
+  printf 'RahKit: %s\n' "$*" >&2
   exit 1
 }
 
@@ -15,28 +15,36 @@ privileged() {
   fi
 }
 
+managed_link() {
+  local target dir
+  target=$(readlink "$1") || return 1
+  dir=$(dirname "$target")
+  [[ $target == "$dir/rahkit" && $(dirname "$dir") == "$base" &&
+     $(basename "$dir") =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && -f $dir/.global ]]
+}
+
 main() {
-  local version=v0.3.0 arch digest archive url tool base link dest
+  local version=v0.3.1 arch digest archive url tool base link dest legacy
   prefix="${RAHKIT_PREFIX:-/usr/local}"
   [[ $prefix == /* ]] || fail "RAHKIT_PREFIX must be an absolute path."
   [[ $(uname -s) == Linux ]] || fail "Run this installer on the Linux VPS."
   case "$(uname -m)" in
     x86_64|amd64)
       arch=amd64
-      digest=065ce22bf7e1945045dd5a043b8d0139aacbd769955674c7a27f839ea26b50b6
+      digest=37ca93e78eb832ade23f98ee7e03e0b8d3089df3c564e9d5550002fc0c926cd7
       ;;
     aarch64|arm64)
       arch=arm64
-      digest=f7a95c69386a9cdf1bb2715317c47bb2d8b2e1a7a2393d9e264a8011fda39b73
+      digest=a5003aaa5ce157d1147a0c70010845699122d7b4e15b6227681959be064bef9f
       ;;
     *) fail "Unsupported CPU. This release supports amd64 and arm64." ;;
   esac
 
   base="$prefix/lib/rahKit"
   dest="$base/$version"
-  link="$prefix/bin/rahKit"
+  link="$prefix/bin/rahkit"
   if [[ -L $link ]]; then
-    [[ $(readlink "$link") == "$base"/v*/rahkit ]] || fail "Refusing to replace unrelated symlink $link."
+    managed_link "$link" || fail "Refusing to replace unrelated symlink $link."
   elif [[ -e $link ]]; then
     fail "Refusing to replace $link."
   fi
@@ -58,7 +66,7 @@ main() {
     cp -- "$1" "$work/$archive"
   elif [[ $# -eq 0 ]]; then
     url="https://github.com/mojtabaesl/rahKit/releases/download/$version/$archive"
-    printf 'Downloading rahKit %s for Linux %s…\n' "$version" "$arch"
+    printf 'Downloading RahKit %s for Linux %s…\n' "$version" "$arch"
     curl -fLsS --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 15 \
       -o "$work/$archive" "$url" ||
       fail "Download failed. See the README for manual transfer."
@@ -90,9 +98,14 @@ main() {
   [[ -x $dest/rahkit && -f $dest/.global ]] || fail "Incomplete installation at $dest."
   cd /
   privileged ln -sfn "$dest/rahkit" "$link"
-  printf 'Installed rahKit %s at %s\n' "$version" "$link"
+  # Retire only a managed mixed-case command after the new one is in place.
+  legacy="$prefix/bin/rahKit"
+  if [[ -L $legacy ]] && managed_link "$legacy" && [[ $(readlink "$legacy") != "$dest/rahkit" ]]; then
+    privileged unlink "$legacy"
+  fi
+  printf 'Installed RahKit %s at %s\n' "$version" "$link"
   if [[ :$PATH: == *:"$prefix/bin":* ]]; then
-    printf 'Open the menu with  rahKit\n'
+    printf 'Open the menu with  rahkit\n'
   else
     printf 'Add %s/bin to PATH or run %s\n' "$prefix" "$link"
   fi

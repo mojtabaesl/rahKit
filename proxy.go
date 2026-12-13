@@ -128,7 +128,7 @@ func listening(addr string) bool {
 func ready() bool { return pid() != 0 && listening(httpAddr) && listening(socksAddr) }
 func requireProxy() error {
 	if !ready() {
-		return errors.New("rahKit proxy is unavailable. Start a profile first")
+		return errors.New("RahKit proxy is unavailable. Start a profile first")
 	}
 	return nil
 }

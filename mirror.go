@@ -19,8 +19,8 @@ var mirrorOptions = []option{
 	{"6", "Configuration", "Show current APT sources", "Show recognized distribution sources and any kit override."},
 	{"7", "", "Restore previous sources", "Undo the last system change from a local backup."},
 	{"8", "", "Use official repositories", "Switch recognized sources to the distribution defaults."},
-	{"9", "rahKit only", "Set private override", "Use a mirror only for this account’s rahKit Docker installer."},
-	{"10", "", "Clear private override", "Return rahKit to system APT sources."},
+	{"9", "RahKit only", "Set private override", "Use a mirror only for this account’s RahKit Docker installer."},
+	{"10", "", "Clear private override", "Return RahKit to system APT sources."},
 	{"0", "", "Back", "Return to the main menu."},
 }
 
@@ -53,7 +53,7 @@ func mirrorMenu(tty bool, ask func(string) string) error {
 			return nil
 		}
 		if err := runMirror(args, ask); err != nil {
-			fmt.Println("rahKit:", err)
+			fmt.Println("RahKit:", err)
 		}
 		ask("Enter to return to APT mirrors")
 	}
@@ -77,7 +77,7 @@ func runMirror(args []string, ask func(string) string) error {
 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 			return err
 		}
-		fmt.Println("rahKit now uses system APT sources.")
+		fmt.Println("RahKit now uses system APT sources.")
 		return nil
 	}
 	id, code, err := distro()
@@ -93,7 +93,7 @@ func runMirror(args []string, ask func(string) string) error {
 		args = args[1:]
 	}
 	if len(args) > 1 {
-		return errors.New("too many arguments. Run rahKit help")
+		return errors.New("too many arguments. Run rahkit help")
 	}
 	arg := ""
 	if len(args) == 1 {
@@ -184,9 +184,9 @@ func runMirror(args []string, ask func(string) string) error {
 				fmt.Println("  None recognized")
 			}
 			if override := read(path); override != "" {
-				fmt.Println("rahKit override:\n" + override)
+				fmt.Println("RahKit override:\n" + override)
 			} else {
-				fmt.Println("No rahKit-only override.")
+				fmt.Println("No RahKit-only override.")
 			}
 			return nil
 		}
@@ -201,7 +201,7 @@ func runMirror(args []string, ask func(string) string) error {
 			return err
 		}
 	default:
-		return errors.New("unknown mirror command. Run rahKit help")
+		return errors.New("unknown mirror command. Run rahkit help")
 	}
 	if sec == "" {
 		sec, err = c.security(base)
@@ -213,7 +213,7 @@ func runMirror(args []string, ask func(string) string) error {
 		if err = save(path, []byte(sourceList(id, code, base, sec))); err != nil {
 			return err
 		}
-		fmt.Println("Saved rahKit-only APT override:", path)
+		fmt.Println("Saved RahKit-only APT override:", path)
 		return nil
 	}
 	return system.change(base, sec, false, ask)

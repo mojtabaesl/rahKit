@@ -15,7 +15,7 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-const version = "v0.3.0"
+const version = "v0.3.1"
 
 type option struct{ key, group, title, hint string }
 
@@ -26,7 +26,7 @@ var actions = []option{
 	{"4", "", "Run a command", "Run a trusted Bash command through the proxy."},
 	{"5", "", "Open proxied shell", "Start an interactive shell. Type exit to return."},
 	{"6", "Docker & transfers", "Install Docker", "Choose a network route or prepare an offline installation."},
-	{"7", "", "Pull images", "Download from a registry and load into local Docker."},
+	{"7", "", "Pull images", "Choose popular images, enter a name or load a Compose file."},
 	{"8", "", "Export images", "Save local Docker images to a compressed archive."},
 	{"9", "", "Import images", "Verify an archive and load it into Docker."},
 	{"10", "", "Fetch to file", "Create an image archive without a Docker daemon."},
@@ -35,7 +35,7 @@ var actions = []option{
 	{"13", "", "APT mirrors", "Benchmark, switch or restore system APT repositories."},
 	{"14", "", "Connection diagnostics", "Compare direct and proxied HTTPS connectivity."},
 	{"15", "", "CLI reference", "Show commands for scripting and automation."},
-	{"16", "", "Uninstall rahKit", "Remove the program and choose whether to keep your data."},
+	{"16", "", "Uninstall RahKit", "Remove the program and choose whether to keep your data."},
 	{"0", "", "Exit", "Leave the menu. A running proxy will stay online."},
 }
 var installOptions = []option{
@@ -72,6 +72,7 @@ type picker struct {
 	lastDigit               time.Time
 	chosen                  bool
 	system, summary, detail string
+	controls                string
 }
 
 func (m *picker) refresh() {
@@ -166,15 +167,15 @@ func (m picker) View() tea.View {
 	height := max(1, m.height)
 	var lines []string
 	if height >= 7 {
-		brand := cyan.Render("◆ rahKit") + "  " + pink.Render(m.title)
+		brand := cyan.Render("◆ RahKit") + "  " + pink.Render(m.title)
 		title := ends(brand, dim.Render(version), width)
 		if height >= 33 && width >= 48 && m.title == "VPS manager" {
 			logo := []string{
-				"             ██     ██  ██  ██  ██",
-				" ██▄██ ▄███▄ ████▄  ██ ██       ████",
-				" ██   ▄▄▄▄██ ██ ██  ████    ██  ██",
-				" ██   ██  ██ ██ ██  ██ ██   ██  ██",
-				" ██   ▀███▀█ ██ ██  ██  ██  ██  ▀███",
+				" █████▄        ██     ██  ██  ██  ██",
+				" ██  ██ ▄███▄  ████▄  ██ ██       ████",
+				" █████▀ ▄▄▄▄██ ██ ██  ████    ██  ██",
+				" ██ ██  ██  ██ ██ ██  ██ ██   ██  ██",
+				" ██  ██ ▀███▀█ ██ ██  ██  ██  ██  ▀███",
 			}
 			for i, s := range logo {
 				lines = append(lines, []lipgloss.Style{cyan, cyan, blue, blue, purple}[i].Render(s))
@@ -214,6 +215,9 @@ func (m picker) View() tea.View {
 	footer := []string{cyan.Render("↑↓") + " move   " + cyan.Render("↵") + " select   " + cyan.Render("0–9") + " jump   " + cyan.Render("esc") + " back   " + cyan.Render("q") + " quit"}
 	if width < 52 {
 		footer[0] = "↑↓ move  ↵ select  q quit"
+	}
+	if m.controls != "" {
+		footer[0] = cyan.Render(m.controls)
 	}
 	if height >= 5 {
 		footer = append([]string{pink.Render("› ") + m.items[m.index].hint}, footer...)

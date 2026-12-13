@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-const usage = `rahKit   |   Linux VPS toolkit
+const usage = `RahKit   |   Linux VPS toolkit
 
   add NAME [FILE]                   paste a visible link, use stdin or trusted JSON
   profiles | start [NAME] | stop | status | doctor
@@ -23,7 +23,7 @@ const usage = `rahKit   |   Linux VPS toolkit
   install snapshot NEW_DIR          record target package state
   install prepare SNAPSHOT_DIR      connected machine, same OS/arch
   install offline PACKAGE_DIR       install checked local packages
-  pull [--direct] IMAGES            registry → local Docker
+  pull [--direct] [IMAGES]          open picker or pull into local Docker
   fetch [--direct] FILE.tar IMAGES  registry → portable archive
   export FILE.tar.gz IMAGES         local Docker → compressed archive
   send FILE USER@HOST               resume via SFTP, SSH keys required
@@ -33,12 +33,12 @@ const usage = `rahKit   |   Linux VPS toolkit
   mirror auto [--iran|--international]  recommend and confirm system change
   mirror pick | apply HTTPS_URL | official   switch system APT sources
   mirror current | restore             inspect sources or undo last change
-  mirror set HTTPS_URL | reset         rahKit-only override
-  uninstall [--keep | --purge]      remove rahKit after confirmation
+  mirror set HTTPS_URL | reset         RahKit-only override
+  uninstall [--keep | --purge]      remove RahKit after confirmation
 
 IMAGES can also be -f compose.yml with Docker Compose v2.
 Use --platform=linux/amd64 or --platform=linux/arm64 before FILE for fetch.
-Run rahKit without arguments for the interactive menu.`
+Run rahkit without arguments for the interactive menu.`
 
 func main() {
 	exe, e := os.Executable()
@@ -59,7 +59,7 @@ func main() {
 		stateRoot = filepath.Join(account.HomeDir, "rahKit", "state")
 	}
 	if len(os.Args) == 2 && (os.Args[1] == "--version" || os.Args[1] == "version") {
-		fmt.Println("rahKit", version)
+		fmt.Println("RahKit", version)
 		return
 	}
 	if len(os.Args) > 1 && (os.Args[1] == "help" || os.Args[1] == "--help") {
@@ -74,7 +74,7 @@ func main() {
 		}
 	}
 	if e != nil {
-		fmt.Fprintln(os.Stderr, "rahKit:", e)
+		fmt.Fprintln(os.Stderr, "RahKit:", e)
 		var exit *exec.ExitError
 		if errors.As(e, &exit) && exit.ExitCode() > 0 {
 			os.Exit(exit.ExitCode())
@@ -170,7 +170,24 @@ func dispatch(a []string) error {
 		return runCommand(true, args...)
 	case "shell":
 		return runCommand(true, "bash", "-i")
-	case "pull", "export", "import", "fetch", "send":
+	case "pull":
+		if interactive() && (len(args) == 0 || len(args) == 1 && args[0] == "--direct") {
+			reader := bufio.NewReader(os.Stdin)
+			picked, err := pullMenu(true, len(args) == 1, func(label string) string {
+				fmt.Print(label, " > ")
+				line, e := reader.ReadString('\n')
+				if e != nil {
+					return ""
+				}
+				return strings.TrimSpace(line)
+			})
+			if err != nil || len(picked) == 0 {
+				return err
+			}
+			args = picked
+		}
+		return images(action, args)
+	case "export", "import", "fetch", "send":
 		return images(action, args)
 	case "install":
 		if len(args) == 0 {
@@ -200,5 +217,5 @@ func dispatch(a []string) error {
 		fmt.Println(usage)
 		return nil
 	}
-	return errors.New("unknown command. Run rahKit help")
+	return errors.New("unknown command. Run rahkit help")
 }
