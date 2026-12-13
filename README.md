@@ -276,4 +276,3 @@ The bundles and checksums appear in `dist/`. `fetch.sh` verifies pinned upstream
 
 </details>
 
-The terminal menu takes inspiration from [XRayMesh](https://github.com/Erfan-XRay/XRayMesh). The network tools draw on [Paqet Tunnel Manager](https://github.com/behzadea12/Paqet-Tunnel-Manager), [IranDNSFinder](https://github.com/alinezamifar/IranDNSFinder) and [DetectUbuntuMirror](https://github.com/alinezamifar/DetectUbuntuMirror).
