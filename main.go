@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -10,7 +11,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
-	"syscall"
 )
 
 const usage = `rahKit   |   Linux VPS toolkit
@@ -30,6 +30,7 @@ const usage = `rahKit   |   Linux VPS toolkit
   import FILE                       verify .sha256 and docker load
   dns [test [IP ...] | set INTERFACE IP ... | reset INTERFACE]
   mirror [set HTTPS_URL | reset]    kit-scoped APT selection
+  uninstall [--keep | --purge]      remove rahKit after confirmation
 
 IMAGES can also be -f compose.yml with Docker Compose v2.
 Use --platform=linux/amd64 or --platform=linux/arm64 before FILE for fetch.
@@ -120,6 +121,9 @@ func dispatch(a []string) error {
 		return ""
 	}
 	switch action {
+	case "uninstall":
+		_, err := uninstall(args, bufio.NewReader(os.Stdin))
+		return err
 	case "status":
 		status()
 		return nil
@@ -127,14 +131,11 @@ func dispatch(a []string) error {
 		fmt.Println("Selected:", read(state("selected")), "\nAvailable:", strings.Join(profiles(), ", "))
 		return nil
 	case "add", "start", "stop":
-		lock, e := os.OpenFile(state("lock"), os.O_CREATE|os.O_RDWR, 0600)
+		lock, e := lockState()
 		if e != nil {
 			return e
 		}
 		defer lock.Close()
-		if e = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX); e != nil {
-			return e
-		}
 		if action == "stop" {
 			return stop()
 		}

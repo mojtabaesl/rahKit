@@ -90,13 +90,25 @@ func addProfile(name, raw string) error {
 	}
 	return save(state("selected"), []byte(name))
 }
+func lockState() (*os.File, error) {
+	lock, err := os.OpenFile(state("lock"), os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX); err != nil {
+		lock.Close()
+		return nil, err
+	}
+	return lock, nil
+}
+
 func pid() int {
 	p, _ := strconv.Atoi(read(state("pid")))
 	if p <= 1 {
 		return 0
 	}
 	bin, err := os.Readlink(fmt.Sprintf("/proc/%d/exe", p))
-	if err != nil || bin != local("bin/xray") {
+	if err != nil || !ownedXray(bin) {
 		return 0
 	}
 	args, _ := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", p))

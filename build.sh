@@ -27,6 +27,7 @@ for arch in "${@:-amd64}"; do
     done > "$d/licenses/ui.txt"
   chmod 755 "$d/bin/"*
   cp docker.sh README.md "$d/"
+  touch "$d/.portable"
   for f in "$d"/bin/* "$d/rahkit"; do
     file "$f" | grep 'ELF 64-bit'
   done

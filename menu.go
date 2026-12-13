@@ -145,6 +145,16 @@ func menu() error {
 			a = []string{"doctor"}
 		case "15":
 			a = []string{"help"}
+		case "16":
+			removed, err := uninstall(nil, reader)
+			if err != nil {
+				fmt.Println(paint(amber.Render("  ✕ ")), err)
+				ask("Enter to return")
+			}
+			if removed {
+				return err
+			}
+			continue
 		default:
 			continue
 		}

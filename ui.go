@@ -15,7 +15,7 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-const version = "v0.2.0"
+const version = "v0.2.1"
 
 type option struct{ key, group, title, hint string }
 
@@ -35,6 +35,7 @@ var actions = []option{
 	{"13", "", "APT mirrors", "Select a repository for rahKit’s APT operations."},
 	{"14", "", "Connection diagnostics", "Compare direct and proxied HTTPS connectivity."},
 	{"15", "", "CLI reference", "Show commands for scripting and automation."},
+	{"16", "", "Uninstall rahKit", "Remove the program and choose whether to keep your data."},
 	{"0", "", "Exit", "Leave the menu. A running proxy will stay online."},
 }
 var installOptions = []option{
