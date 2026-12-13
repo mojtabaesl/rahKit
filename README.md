@@ -1,4 +1,4 @@
-# RahKit
+# ![RahKit — VPS manager](assets/rahkit-banner.png)
 
 Run commands through Xray, install Docker, and move images between Linux servers when international connectivity is unreliable.
 
