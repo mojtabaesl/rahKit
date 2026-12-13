@@ -114,14 +114,18 @@ func menu() error {
 			}
 			a = []string{"add", name}
 		case "2":
+			if pid() != 0 {
+				a = []string{"start"}
+				break
+			}
 			if tty {
 				items, index := profileOptions()
 				if len(items) == 0 {
-					fmt.Println("  Add a profile with option 1 first.")
+					fmt.Println("  No saved profiles. Choose 1 → Add a profile, then try again.")
 					ask("Enter to return")
 					continue
 				}
-				n, err := choose("Start proxy", items, index)
+				n, err := choose("Start proxy · Choose a profile", items, index)
 				if err != nil {
 					return err
 				}
@@ -261,7 +265,11 @@ func menu() error {
 			continue
 		}
 		if e := dispatch(a); e != nil {
-			fmt.Println(paint(amber.Render("  ✕ ")), e)
+			if key == "2" || key == "3" {
+				showProxy(pink.Render("✕ Could not "+a[0]+" proxy"), e.Error())
+			} else {
+				fmt.Println(paint(amber.Render("  ✕ ")), e)
+			}
 		}
 		ask("Enter to return")
 	}

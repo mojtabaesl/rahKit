@@ -85,18 +85,14 @@ func main() {
 }
 func status() {
 	id, code, _ := distro()
-	proxy := "stopped"
-	if ready() {
-		proxy = "listening  /  " + read(state("active"))
-	} else if pid() != 0 {
-		proxy = "starting or degraded"
-	}
 	docker := "absent"
 	if _, e := exec.LookPath("docker"); e == nil {
 		docker = "installed"
 	}
 	fmt.Printf("  %-9s %-10s %-8s    Docker  %s\n", fallback(id, runtime.GOOS), code, runtime.GOARCH, docker)
-	fmt.Printf("  Xray     %s\n  HTTP     %s    SOCKS5  %s\n", proxy, httpAddr, socksAddr)
+	s := inspectProxy()
+	title, _ := s.header()
+	showProxy(title, s.details()...)
 }
 func readProfileInput(file string) (string, error) {
 	if file != "" {
@@ -140,14 +136,11 @@ func dispatch(a []string) error {
 			return e
 		}
 		defer lock.Close()
-		if action == "stop" {
-			return stop()
+		if action == "start" && runtime.GOOS != "linux" {
+			return errors.New("Xray process management requires Linux")
 		}
-		if action == "start" {
-			if runtime.GOOS != "linux" {
-				return errors.New("Xray process management requires Linux")
-			}
-			return start(first())
+		if action != "add" {
+			return changeProxy(action, first())
 		}
 		if len(args) < 1 || len(args) > 2 {
 			return errors.New("add NAME [FILE]")

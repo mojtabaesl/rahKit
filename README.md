@@ -99,7 +99,12 @@ cd rahKit && ./rahkit
 
 ## Start the proxy
 
-In the menu, choose **1** to add a profile, **2** to start it and **14** to test connectivity. Choose **0** to leave the menu. Xray keeps running in the background.
+1. Choose **1 → Add a profile** to save your link.
+2. Choose **2 → Start proxy** and select a profile. **Proxy started** shows the active profile, Xray process ID and both local proxy addresses. Selecting Start again shows the running profile without restarting it.
+3. Choose **14 → Connection diagnostics** to check internet access. **Proxy running** means the local HTTP and SOCKS5 ports are ready.
+4. Choose **0** to leave Xray running in the background, or **3 → Stop proxy** to disconnect. The stop screen confirms which profile stopped and shows the profile selected for next time. Saved profiles stay in place.
+
+Run `rahkit status` at any time to check the proxy. If you see **Proxy not ready**, check which port is unavailable and inspect the Xray log privately.
 
 For the command line, start by naming your first profile.
 
@@ -347,7 +352,7 @@ For a portable bundle, run `./rahkit uninstall` inside the extracted folder. Thi
 | --- | --- |
 | The installer fails to download | Use [manual transfer](#transfer-rahkit-manually). Access to GitHub’s website alone may be insufficient for release assets. |
 | `Exec format error` | Check `uname -m` on the VPS and choose the matching bundle. |
-| `port 10808 or 10809 already in use` | Check `ss -ltnp` for the process holding the port. Run `rahkit status` before starting another copy. |
+| `127.0.0.1:10808` or `127.0.0.1:10809` is already in use | Check `ss -ltnp` for the process holding the port. Run `rahkit status` before starting another copy. |
 | Proxy is listening but requests fail | Run `rahkit doctor` and inspect `~/rahKit/state/xray.log` privately. Check DNS for the upstream hostname or try a different profile. |
 | `docker pull` still fails | Use `rahkit pull IMAGE:TAG`. Docker’s daemon does its own networking. |
 | Checksum mismatch | Stop and transfer both files again from the trusted source. |

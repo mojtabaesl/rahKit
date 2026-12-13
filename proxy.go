@@ -136,19 +136,21 @@ func start(name string) error {
 	if pid() != 0 {
 		return errors.New("already running. Stop before changing profiles")
 	}
-	if name == "" {
-		name = read(state("selected"))
-	}
 	file, e := profile(name)
 	if e != nil {
 		return e
 	}
 	b, e := os.ReadFile(file)
+	if os.IsNotExist(e) {
+		return errors.New("profile not found. Run rahkit profiles to list saved names")
+	}
 	if e != nil {
 		return e
 	}
-	if listening(httpAddr) || listening(socksAddr) {
-		return errors.New("port 10808 or 10809 already in use")
+	for _, addr := range []string{httpAddr, socksAddr} {
+		if listening(addr) {
+			return fmt.Errorf("%s is already in use. Check which service owns this port", addr)
+		}
 	}
 	if e = save(state("active.json"), b); e != nil {
 		return e
@@ -176,7 +178,6 @@ func start(name string) error {
 	for i := 0; i < 60; i++ {
 		time.Sleep(100 * time.Millisecond)
 		if ready() {
-			fmt.Println("Listening on", httpAddr, "(HTTP) and", socksAddr, "(SOCKS5). Run doctor to test connectivity.")
 			return nil
 		}
 		if pid() == 0 {
@@ -184,7 +185,7 @@ func start(name string) error {
 		}
 	}
 	cmd.Process.Kill()
-	return errors.New("Xray did not start. Check state/xray.log")
+	return fmt.Errorf("Xray did not become ready. Check the private log at %s", state("xray.log"))
 }
 func stop() error {
 	if p := pid(); p > 0 {

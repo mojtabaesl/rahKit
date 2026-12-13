@@ -15,14 +15,14 @@ import (
 	"github.com/charmbracelet/x/term"
 )
 
-const version = "v0.4.2"
+const version = "v0.4.3"
 
 type option struct{ key, group, title, hint string }
 
 var actions = []option{
 	{"1", "Proxy", "Add a profile", "Paste a VLESS, Shadowsocks, Trojan or VMess link (visible on screen)."},
-	{"2", "", "Start proxy", "Choose a saved profile to start HTTP and SOCKS5."},
-	{"3", "", "Stop proxy", "Disconnect this account’s running Xray process."},
+	{"2", "", "Start proxy", "Start a saved profile or check the running proxy."},
+	{"3", "", "Stop proxy", "Stop this account’s proxy. Saved profiles stay on this VPS."},
 	{"4", "", "Run a command", "Run a trusted Bash command through the proxy."},
 	{"5", "", "Open proxied shell", "Start an interactive shell. Type exit to return."},
 	{"6", "Docker & transfers", "Install Docker", "Choose a network route or prepare an offline installation."},
@@ -80,20 +80,13 @@ func (m *picker) refresh() {
 	host, _ := os.Hostname()
 	id, code, _ := distro()
 	m.system = strings.Join(strings.Fields(host+"  "+fallback(id, runtime.GOOS)+" "+code+"  "+runtime.GOARCH), " ")
-	proxy := amber.Render("○ Xray stopped")
-	name := read(state("selected"))
-	if ready() {
-		proxy = green.Render("● Xray listening")
-		name = read(state("active"))
-	} else if pid() > 0 {
-		proxy = amber.Render("◐ Xray starting")
-	}
+	proxy, detail := inspectProxy().header()
 	docker := dim.Render("○ Docker CLI absent")
 	if _, e := exec.LookPath("docker"); e == nil {
 		docker = green.Render("● Docker CLI installed")
 	}
 	m.summary = proxy + "   " + docker
-	m.detail = dim.Render("Profile  ") + fallback(name, "none") + dim.Render("    HTTP  ") + httpAddr + dim.Render("    SOCKS5  ") + socksAddr
+	m.detail = detail
 }
 
 type refreshMsg struct{}
