@@ -32,7 +32,8 @@ for arch in "${@:-amd64}"; do
     file "$f" | grep 'ELF 64-bit'
   done
   name="rahKit-linux-$arch.tar.gz"
-  tar -czf "$work/$name" -C "$work" rahKit
+  # USTAR keeps Linux releases free of macOS extended attributes and PAX headers.
+  tar --format=ustar -czf "$work/$name" -C "$work" rahKit
   mv "$work/$name" dist/
   (cd dist && shasum -a 256 "$name" > "$name.sha256")
 done

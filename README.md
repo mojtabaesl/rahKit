@@ -2,7 +2,7 @@
 
 Run commands through Xray, install Docker, and move images between Linux servers when international connectivity is unreliable.
 
-**Ubuntu & Debian** · **AMD64 & ARM64** · [Download v0.2.1](https://github.com/mojtabaesl/rahKit/releases/tag/v0.2.1) · [Uninstall](#uninstall) · [Troubleshooting](#troubleshooting)
+**Ubuntu & Debian** · **AMD64 & ARM64** · [Download v0.2.2](https://github.com/mojtabaesl/rahKit/releases/tag/v0.2.2) · [Uninstall](#uninstall) · [Troubleshooting](#troubleshooting)
 
 Each bundle includes rahKit, Xray and the crane registry client. You can start the proxy without installing packages, running APT or compiling Go.
 
@@ -18,7 +18,7 @@ Each bundle includes rahKit, Xray and the crane registry client. You can start t
 Run this on the **Linux VPS** as root or as a user with `sudo`. It needs Bash, `curl`, `tar`, `gzip` and `sha256sum`.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mojtabaesl/rahKit/v0.2.1/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mojtabaesl/rahKit/v0.2.2/install.sh | bash
 ```
 
 Open the menu from **any directory**. The capital **K** matters.
@@ -29,7 +29,7 @@ rahKit
 
 Use **↑ / ↓** or **j / k** to move, type a number to jump and press **Enter** to select. **Esc** returns from a picker or closes the main menu. Use `rahKit help` for direct commands.
 
-The [installer](https://github.com/mojtabaesl/rahKit/blob/v0.2.1/install.sh) detects your CPU and verifies the release against a pinned SHA-256 digest. It links `/usr/local/bin/rahKit` to the versioned program under `/usr/local/lib/rahKit/`. It leaves shell settings and Docker unchanged. If your PATH omits `/usr/local/bin`, run `/usr/local/bin/rahKit`.
+The [installer](https://github.com/mojtabaesl/rahKit/blob/v0.2.2/install.sh) detects your CPU and verifies the release against a pinned SHA-256 digest. It links `/usr/local/bin/rahKit` to the versioned program under `/usr/local/lib/rahKit/`. It leaves shell settings and Docker unchanged. If your PATH omits `/usr/local/bin`, run `/usr/local/bin/rahKit`.
 
 **Upgrading from v0.2.0?** Run the new installer above and check `rahKit --version`. Existing profiles stay in place. If Xray is running, use `rahKit stop` and `rahKit start` to switch it to the new bundle.
 
@@ -45,12 +45,12 @@ Only the computer downloading the files needs GitHub access. If the two VPSs can
 
 ### 1. Check the VPS architecture
 
-Run `uname -m` **on the target VPS**. On a connected computer, download [install.sh](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.1/install.sh) and the **Linux bundle** from the matching row. The installer has the expected checksums built in.
+Run `uname -m` **on the target VPS**. On a connected computer, download [install.sh](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/install.sh) and the **Linux bundle** from the matching row. The installer has the expected checksums built in.
 
 | VPS output | Linux bundle | Checksum |
 | --- | --- | --- |
-| `x86_64` or `amd64` | [rahKit-linux-amd64.tar.gz](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.1/rahKit-linux-amd64.tar.gz) | [rahKit-linux-amd64.tar.gz.sha256](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.1/rahKit-linux-amd64.tar.gz.sha256) |
-| `aarch64` or `arm64` | [rahKit-linux-arm64.tar.gz](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.1/rahKit-linux-arm64.tar.gz) | [rahKit-linux-arm64.tar.gz.sha256](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.1/rahKit-linux-arm64.tar.gz.sha256) |
+| `x86_64` or `amd64` | [rahKit-linux-amd64.tar.gz](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/rahKit-linux-amd64.tar.gz) | [rahKit-linux-amd64.tar.gz.sha256](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/rahKit-linux-amd64.tar.gz.sha256) |
+| `aarch64` or `arm64` | [rahKit-linux-arm64.tar.gz](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/rahKit-linux-arm64.tar.gz) | [rahKit-linux-arm64.tar.gz.sha256](https://github.com/mojtabaesl/rahKit/releases/download/v0.2.2/rahKit-linux-arm64.tar.gz.sha256) |
 
 Keep the original filenames. GitHub’s automatic **Source code** downloads omit the executables.
 
@@ -275,7 +275,7 @@ rahKit uninstall
 
 Both removal options stop this account’s rahKit proxy. **Global removal affects all users** and may prompt for sudo. It removes the `rahKit` command and managed releases under `/usr/local/lib/rahKit/`. Have other users stop their proxies first. Their profiles and logs are left alone. Run the command as your usual account, since starting it with `sudo` selects root’s data.
 
-For a portable v0.2.1 bundle, run `./rahkit uninstall` inside the extracted folder. This removes only that portable copy. Uninstall leaves Docker, images, exported archives, system DNS settings and unrelated files untouched. If you also used an older portable copy at `~/rahKit`, remember that it shares its state with the global installation.
+For a portable v0.2.2 bundle, run `./rahkit uninstall` inside the extracted folder. This removes only that portable copy. Uninstall leaves Docker, images, exported archives, system DNS settings and unrelated files untouched. If you also used an older portable copy at `~/rahKit`, remember that it shares its state with the global installation.
 
 ## Troubleshooting
 
